@@ -1,0 +1,105 @@
+import { PassiveId, WeaponId } from './weapons.ts';
+import { WavePhase } from './waves.ts';
+
+export interface EnemyConfig {
+  id: string;
+  typeIndex: number;
+  name: string;
+  baseHp: number;
+  baseSpeed: number;
+  radius: number;
+  knockbackResist: number;
+  xpValue: number;
+  flags: number;
+}
+
+export interface WeaponJsonConfig {
+  id: WeaponId;
+  name: string;
+  shortName: string;
+  evoName: string;
+  evoTriggerPassive: PassiveId;
+  unlockDesc: string;
+  levelDescs: string[];
+  evoDesc: string;
+}
+
+export interface PassiveJsonConfig {
+  id: PassiveId;
+  name: string;
+  shortName: string;
+  desc: string;
+}
+
+export interface MapObstacle {
+  x: number;
+  y: number;
+  radius: number;
+  kind?: 'pillar' | 'pit';
+  blocksProjectiles?: boolean;
+}
+
+export interface MapConfig {
+  id: string;
+  name: string;
+  groundTint: string;
+  ambientColor: string;
+  arenaBounds: { halfW: number; halfH: number } | null;
+  obstacles: MapObstacle[];
+}
+
+export interface GameEventConfig {
+  id: string;
+  name: string;
+  triggerType: 'ON_TIME' | 'ON_KILLS';
+  triggerValue: number;
+  actionType: 'SPAWN_ELITE' | 'RING_SIEGE' | 'DROP_MAGNET';
+  payload: Record<string, number>;
+}
+
+export interface StoryLine {
+  speaker: string;
+  text: string;
+}
+
+export interface StoryConfig {
+  id: string;
+  title: string;
+  lines: StoryLine[];
+}
+
+export interface StageConfig {
+  id: string;
+  order: number;
+  name: string;
+  desc: string;
+  mapId: string;
+  bossId: string;
+  bossSpawnSec: number;
+  hpScale: number;
+  speedScale: number;
+  baseSoulReward: number;
+  eventIds: string[];
+  storyHooks?: {
+    onStart?: string;
+    onBossSpawn?: string;
+    onVictory?: string;
+  };
+  waveCurve: WavePhase[];
+}
+
+export interface GameContentBundle {
+  enemies: EnemyConfig[];
+  weapons: WeaponJsonConfig[];
+  passives: PassiveJsonConfig[];
+  maps: MapConfig[];
+  events: GameEventConfig[];
+  stories: StoryConfig[];
+  stages: StageConfig[];
+  enemyById: Record<string, EnemyConfig>;
+  enemyByTypeIndex: Record<number, EnemyConfig>;
+  mapById: Record<string, MapConfig>;
+  eventById: Record<string, GameEventConfig>;
+  storyById: Record<string, StoryConfig>;
+  stageById: Record<string, StageConfig>;
+}

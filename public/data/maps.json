@@ -1,0 +1,41 @@
+[
+  {
+    "id": "outpost_meadow",
+    "name": "荒野前哨",
+    "groundTint": "#ffffff",
+    "ambientColor": "#111418",
+    "arenaBounds": { "halfW": 1500, "halfH": 1100 },
+    "obstacles": [
+      { "x": -220, "y": -160, "radius": 36, "kind": "pillar", "blocksProjectiles": true },
+      { "x": 220, "y": -160, "radius": 36, "kind": "pillar", "blocksProjectiles": true },
+      { "x": -220, "y": 160, "radius": 40, "kind": "pit", "blocksProjectiles": false },
+      { "x": 220, "y": 160, "radius": 40, "kind": "pit", "blocksProjectiles": false }
+    ]
+  },
+  {
+    "id": "scorched_canyon",
+    "name": "焦土峽谷",
+    "groundTint": "#f59e0b",
+    "ambientColor": "#1c130e",
+    "arenaBounds": { "halfW": 1400, "halfH": 1000 },
+    "obstacles": [
+      { "x": -320, "y": -200, "radius": 44 },
+      { "x": 320, "y": -200, "radius": 44 },
+      { "x": -320, "y": 240, "radius": 44 },
+      { "x": 320, "y": 240, "radius": 44 }
+    ]
+  },
+  {
+    "id": "abyss_throne",
+    "name": "深淵王座",
+    "groundTint": "#a855f7",
+    "ambientColor": "#150e1c",
+    "arenaBounds": { "halfW": 1150, "halfH": 850 },
+    "obstacles": [
+      { "x": 0, "y": -320, "radius": 50 },
+      { "x": 0, "y": 320, "radius": 50 },
+      { "x": -420, "y": 0, "radius": 46 },
+      { "x": 420, "y": 0, "radius": 46 }
+    ]
+  }
+]

@@ -1,0 +1,73 @@
+[
+  {
+    "id": "stage_1",
+    "order": 1,
+    "name": "第一章：荒野前哨",
+    "desc": "魔物集結的邊境荒野，適合熟悉武器構築與超武進化。",
+    "mapId": "outpost_meadow",
+    "bossId": "abyss_lord",
+    "bossSpawnSec": 270,
+    "hpScale": 1.0,
+    "speedScale": 1.0,
+    "baseSoulReward": 100,
+    "eventIds": ["evt_elite_90", "evt_ring_siege_150", "evt_elite_squad_210"],
+    "storyHooks": {
+      "onStart": "story_stage1_intro",
+      "onBossSpawn": "story_boss_appear",
+      "onVictory": "story_stage1_clear"
+    },
+    "waveCurve": [
+      { "startSec": 0, "endSec": 60, "targetCount": 120, "spawnInterval": 0.9, "batchSize": 12, "hpMult": 1.0, "speedMult": 1.0, "weights": [0.85, 0.15, 0.0] },
+      { "startSec": 60, "endSec": 150, "targetCount": 550, "spawnInterval": 0.65, "batchSize": 28, "hpMult": 1.45, "speedMult": 1.08, "weights": [0.6, 0.25, 0.15] },
+      { "startSec": 150, "endSec": 180, "targetCount": 1100, "spawnInterval": 0.45, "batchSize": 45, "hpMult": 1.9, "speedMult": 1.12, "weights": [0.55, 0.25, 0.2] },
+      { "startSec": 180, "endSec": 270, "targetCount": 2200, "spawnInterval": 0.35, "batchSize": 70, "hpMult": 2.5, "speedMult": 1.18, "weights": [0.5, 0.3, 0.2] },
+      { "startSec": 270, "endSec": 300, "targetCount": 1200, "spawnInterval": 0.55, "batchSize": 35, "hpMult": 3.0, "speedMult": 1.2, "weights": [0.55, 0.25, 0.2] }
+    ]
+  },
+  {
+    "id": "stage_2",
+    "order": 2,
+    "name": "第二章：焦土峽谷",
+    "desc": "受限的峽谷競技場，四周佈滿石柱障礙，敵軍血量與移速大幅提升。",
+    "mapId": "scorched_canyon",
+    "bossId": "abyss_lord",
+    "bossSpawnSec": 270,
+    "hpScale": 1.45,
+    "speedScale": 1.1,
+    "baseSoulReward": 180,
+    "eventIds": ["evt_elite_90", "evt_ring_siege_150", "evt_elite_squad_210"],
+    "storyHooks": {
+      "onBossSpawn": "story_boss_appear"
+    },
+    "waveCurve": [
+      { "startSec": 0, "endSec": 60, "targetCount": 180, "spawnInterval": 0.75, "batchSize": 18, "hpMult": 1.1, "speedMult": 1.05, "weights": [0.7, 0.25, 0.05] },
+      { "startSec": 60, "endSec": 150, "targetCount": 700, "spawnInterval": 0.55, "batchSize": 35, "hpMult": 1.65, "speedMult": 1.12, "weights": [0.5, 0.3, 0.2] },
+      { "startSec": 150, "endSec": 180, "targetCount": 1400, "spawnInterval": 0.4, "batchSize": 55, "hpMult": 2.2, "speedMult": 1.16, "weights": [0.45, 0.35, 0.2] },
+      { "startSec": 180, "endSec": 270, "targetCount": 2600, "spawnInterval": 0.32, "batchSize": 80, "hpMult": 2.8, "speedMult": 1.22, "weights": [0.45, 0.3, 0.25] },
+      { "startSec": 270, "endSec": 300, "targetCount": 1500, "spawnInterval": 0.5, "batchSize": 42, "hpMult": 3.4, "speedMult": 1.24, "weights": [0.45, 0.3, 0.25] }
+    ]
+  },
+  {
+    "id": "stage_3",
+    "order": 3,
+    "name": "終章：深淵王座",
+    "desc": "狹窄的王座決戰場，無盡潮水與高抗性盾衛的終極考驗。",
+    "mapId": "abyss_throne",
+    "bossId": "abyss_lord",
+    "bossSpawnSec": 270,
+    "hpScale": 2.0,
+    "speedScale": 1.18,
+    "baseSoulReward": 300,
+    "eventIds": ["evt_elite_90", "evt_ring_siege_150", "evt_elite_squad_210"],
+    "storyHooks": {
+      "onBossSpawn": "story_boss_appear"
+    },
+    "waveCurve": [
+      { "startSec": 0, "endSec": 60, "targetCount": 240, "spawnInterval": 0.65, "batchSize": 24, "hpMult": 1.25, "speedMult": 1.1, "weights": [0.55, 0.3, 0.15] },
+      { "startSec": 60, "endSec": 150, "targetCount": 900, "spawnInterval": 0.5, "batchSize": 45, "hpMult": 1.85, "speedMult": 1.16, "weights": [0.45, 0.3, 0.25] },
+      { "startSec": 150, "endSec": 180, "targetCount": 1800, "spawnInterval": 0.38, "batchSize": 65, "hpMult": 2.4, "speedMult": 1.2, "weights": [0.4, 0.35, 0.25] },
+      { "startSec": 180, "endSec": 270, "targetCount": 2900, "spawnInterval": 0.3, "batchSize": 90, "hpMult": 3.1, "speedMult": 1.26, "weights": [0.35, 0.35, 0.3] },
+      { "startSec": 270, "endSec": 300, "targetCount": 1800, "spawnInterval": 0.45, "batchSize": 50, "hpMult": 3.8, "speedMult": 1.28, "weights": [0.4, 0.3, 0.3] }
+    ]
+  }
+]

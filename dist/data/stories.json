@@ -1,0 +1,25 @@
+[
+  {
+    "id": "story_stage1_intro",
+    "title": "前哨警訊",
+    "lines": [
+      { "speaker": "斥候", "text": "前哨周邊出現大量深淵魔物！請立刻守住防線。" },
+      { "speaker": "指揮官", "text": "收到。啟動自動武器陣列，撐到幕後首領現身！" }
+    ]
+  },
+  {
+    "id": "story_boss_appear",
+    "title": "深淵領主降臨",
+    "lines": [
+      { "speaker": "深淵領主", "text": "渺小的凡人，竟能突破我的先鋒軍團……準備迎接毀滅吧！" },
+      { "speaker": "指揮官", "text": "注意它的跳躍砸地！全力輸出將其擊潰！" }
+    ]
+  },
+  {
+    "id": "story_stage1_clear",
+    "title": "前哨解放",
+    "lines": [
+      { "speaker": "斥候", "text": "太強了！前哨的威脅已經解除，前方就是焦土峽谷。" }
+    ]
+  }
+]

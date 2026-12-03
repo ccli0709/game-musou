@@ -3,7 +3,15 @@ import { SoundBank } from './audio/SoundBank.ts';
 import { GameLoop } from './core/GameLoop.ts';
 import { createInitialBuild, GamePhase } from './core/GameState.ts';
 import { InputManager } from './core/InputManager.ts';
+import {
+  DIFFICULTY_MAP,
+  DifficultyTier,
+  loadMetaSave,
+  saveMetaSave,
+} from './core/MetaSave.ts';
 import { PRNG } from './core/PRNG.ts';
+import { loadGameContent } from './data/ContentLoader.ts';
+import { MapConfig, StageConfig } from './data/types.ts';
 import { DamageTextPool } from './ecs/DamageTextPool.ts';
 import { EnemyPool, MAX_ENEMIES } from './ecs/EnemyPool.ts';
 import { PickupPool } from './ecs/PickupPool.ts';
@@ -13,6 +21,7 @@ import { BatchRenderer } from './render/BatchRenderer.ts';
 import { DamageTextRenderer } from './render/DamageTextRenderer.ts';
 import { SpatialHashGrid } from './spatial/SpatialHashGrid.ts';
 import { CombatFeedback, updateCollisionSystem } from './systems/CollisionSystem.ts';
+import { EventRunner } from './systems/EventRunner.ts';
 import { PlayerState, updateMovementSystem } from './systems/MovementSystem.ts';
 import { updatePickupSystem } from './systems/PickupSystem.ts';
 import { calcNextLevelXp, rollUpgradeChoices } from './systems/UpgradeSystem.ts';
@@ -20,10 +29,15 @@ import { BossHudInfo, WaveSpawner } from './systems/WaveSpawner.ts';
 import { WeaponSystem } from './systems/WeaponSystem.ts';
 import { HudOverlay } from './ui/HudOverlay.ts';
 import { LevelUpModal } from './ui/LevelUpModal.ts';
+import { LobbyModal } from './ui/LobbyModal.ts';
+import { StoryOverlay } from './ui/StoryOverlay.ts';
 
 async function bootstrap(): Promise<void> {
   const host = document.getElementById('app');
   if (!host) throw new Error('#app element missing');
+
+  const [content, atlas] = await Promise.all([loadGameContent(), loadGameAtlas()]);
+  const metaSave = loadMetaSave();
 
   const app = new Application();
   await app.init({
@@ -35,7 +49,6 @@ async function bootstrap(): Promise<void> {
   });
   host.appendChild(app.canvas);
 
-  const atlas = await loadGameAtlas();
   const renderer = new BatchRenderer(atlas);
   const textRenderer = new DamageTextRenderer();
   renderer.resize(app.screen.width, app.screen.height);
@@ -57,13 +70,24 @@ async function bootstrap(): Promise<void> {
   const grid = new SpatialHashGrid();
   const weaponSystem = new WeaponSystem();
   const waveSpawner = new WaveSpawner();
+  const eventRunner = new EventRunner();
   const hud = new HudOverlay();
   const levelUpModal = new LevelUpModal();
+  const lobbyModal = new LobbyModal();
+  const storyOverlay = new StoryOverlay();
 
   const gameOverModal = document.getElementById('gameover-modal')!;
   const endTitleEl = document.getElementById('end-title')!;
   const gameOverStats = document.getElementById('gameover-stats')!;
   const muteBtn = document.getElementById('btn-mute')!;
+  const eventToast = document.getElementById('event-toast')!;
+
+  let toastTimer = 0;
+  const showToast = (msg: string): void => {
+    eventToast.textContent = msg;
+    eventToast.classList.add('open');
+    toastTimer = 2.6;
+  };
 
   const player: PlayerState = {
     x: 0,
@@ -79,8 +103,11 @@ async function bootstrap(): Promise<void> {
     kills: 0,
   };
 
-  let build = createInitialBuild();
-  let phase: GamePhase = 'PLAYING';
+  let activeStage: StageConfig = content.stages[0];
+  let activeMap: MapConfig = content.mapById[activeStage.mapId] ?? content.maps[0];
+  let activeDiff: DifficultyTier = 'NORMAL';
+  let build = createInitialBuild(metaSave);
+  let phase: GamePhase = 'LOBBY';
   let camX = 0;
   let camY = 0;
   let elapsed = 0;
@@ -122,44 +149,89 @@ async function bootstrap(): Promise<void> {
     }
   };
 
-  const resetGame = (): void => {
+  const playStoryHook = (storyId: string | undefined, after: () => void): void => {
+    if (!storyId) {
+      after();
+      return;
+    }
+    const story = content.storyById[storyId];
+    if (!story) {
+      after();
+      return;
+    }
+    phase = 'STORY';
+    storyOverlay.play(story, after);
+  };
+
+  const startStage = (stage: StageConfig, diff: DifficultyTier): void => {
+    activeStage = stage;
+    activeDiff = diff;
+    activeMap = content.mapById[stage.mapId] ?? content.maps[0];
+
+    app.renderer.background.color = activeMap.ambientColor || '#111418';
+    renderer.setMap(activeMap);
+
     enemies.clear();
     projectiles.clear();
     pickups.clear();
     damageTexts.clear();
     weaponSystem.reset();
     waveSpawner.reset();
+    eventRunner.loadStage(stage, content);
+
+    build = createInitialBuild(metaSave);
+    const maxHp = 100 + metaSave.talents.vitality * 20;
 
     player.x = 0;
     player.y = 0;
     player.z = 0;
     player.vz = 0;
-    player.speed = 240;
-    player.hp = 100;
-    player.maxHp = 100;
+    player.speed = 240 * build.moveSpeedMult;
+    player.hp = maxHp;
+    player.maxHp = maxHp;
     player.invulnTimer = 0;
     player.kills = 0;
 
-    build = createInitialBuild();
     camX = 0;
     camY = 0;
     elapsed = 0;
     bossInfo.active = false;
     feedback.shake = 0;
-    phase = 'PLAYING';
+    toastTimer = 0;
+    eventToast.classList.remove('open');
 
     hud.updateBuildSummary(build);
     hud.updateFast(player, build, elapsed, bossInfo);
     gameOverModal.classList.remove('open');
     levelUpModal.hide();
+
+    playStoryHook(stage.storyHooks?.onStart, () => {
+      phase = 'PLAYING';
+    });
   };
 
-  hud.updateBuildSummary(build);
+  const openLobby = (): void => {
+    phase = 'LOBBY';
+    gameOverModal.classList.remove('open');
+    levelUpModal.hide();
+    storyOverlay.hide();
+    lobbyModal.show(content, metaSave, startStage);
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const qStage = params.get('stage');
+  const qDiff = params.get('diff') as DifficultyTier | null;
+  if (qStage && content.stageById[qStage]) {
+    const diff = qDiff && DIFFICULTY_MAP[qDiff] ? qDiff : 'NORMAL';
+    startStage(content.stageById[qStage], diff);
+  } else {
+    openLobby();
+  }
 
   document.getElementById('btn-spawn-500')?.addEventListener('click', () => spawnDebugRing(500));
   document.getElementById('btn-spawn-3000')?.addEventListener('click', () => spawnDebugRing(3000));
   document.getElementById('btn-skip-boss')?.addEventListener('click', () => {
-    if (elapsed < 270) elapsed = 269.5;
+    if (elapsed < activeStage.bossSpawnSec) elapsed = activeStage.bossSpawnSec - 0.5;
   });
   document.getElementById('btn-clear')?.addEventListener('click', () => {
     enemies.clear();
@@ -167,7 +239,10 @@ async function bootstrap(): Promise<void> {
     pickups.clear();
     damageTexts.clear();
   });
-  document.getElementById('btn-restart')?.addEventListener('click', resetGame);
+  document
+    .getElementById('btn-restart')
+    ?.addEventListener('click', () => startStage(activeStage, activeDiff));
+  document.getElementById('btn-back-lobby')?.addEventListener('click', openLobby);
 
   window.addEventListener('resize', () => {
     renderer.resize(app.screen.width, app.screen.height);
@@ -180,16 +255,42 @@ async function bootstrap(): Promise<void> {
 
   const showEndModal = (victory: boolean): void => {
     phase = victory ? 'VICTORY' : 'GAME_OVER';
+    const diffCfg = DIFFICULTY_MAP[activeDiff];
+    const greedMult = 1 + metaSave.talents.greed * 0.15;
+    const progressRatio = victory ? 1 : Math.min(0.6, elapsed / activeStage.bossSpawnSec);
+    const earnedSouls = Math.max(
+      5,
+      Math.round(activeStage.baseSoulReward * diffCfg.rewardMult * progressRatio * greedMult),
+    );
+
+    metaSave.souls += earnedSouls;
+    if (victory) {
+      if (activeStage.order >= metaSave.unlockedOrder) {
+        metaSave.unlockedOrder = activeStage.order + 1;
+      }
+      const list = metaSave.clearedDiffs[activeStage.id] ?? [];
+      if (!list.includes(activeDiff)) {
+        list.push(activeDiff);
+        metaSave.clearedDiffs[activeStage.id] = list;
+      }
+    }
+    saveMetaSave(metaSave);
+
     endTitleEl.textContent = victory ? '討伐成功 VICTORY!' : '戰敗結算';
     endTitleEl.style.color = victory ? '#fde047' : '#f87171';
     const min = String(Math.floor(elapsed / 60)).padStart(2, '0');
     const sec = String(Math.floor(elapsed % 60)).padStart(2, '0');
-    gameOverStats.textContent = `存活時間 ${min}:${sec} ・ 等級 LV.${build.level} ・ 擊殺數 ${player.kills}`;
+    gameOverStats.textContent = `${activeStage.name} (${diffCfg.label}) ・ 存活 ${min}:${sec} ・ 擊殺 ${player.kills} ・ 獲得 ${earnedSouls} 魂晶`;
     gameOverModal.classList.add('open');
   };
 
   const loop = new GameLoop(
     (dt) => {
+      if (toastTimer > 0) {
+        toastTimer -= dt;
+        if (toastTimer <= 0) eventToast.classList.remove('open');
+      }
+
       if (phase !== 'PLAYING') return;
 
       const t0 = performance.now();
@@ -198,7 +299,7 @@ async function bootstrap(): Promise<void> {
         spawnDebugRing(500);
       }
 
-      waveSpawner.update(
+      const bossSpawnedNow = waveSpawner.update(
         dt,
         elapsed,
         app.screen.width,
@@ -210,9 +311,27 @@ async function bootstrap(): Promise<void> {
         bossInfo,
         sound,
         feedback,
+        activeStage,
+        DIFFICULTY_MAP[activeDiff],
+        content,
       );
 
-      updateMovementSystem(dt, player, input.moveX, input.moveY, enemies, grid);
+      const firedEvent = eventRunner.update(
+        elapsed,
+        app.screen.width,
+        app.screen.height,
+        player,
+        enemies,
+        pickups,
+        prng,
+        activeStage,
+        DIFFICULTY_MAP[activeDiff],
+      );
+      if (firedEvent) {
+        showToast(`⚠ 戰場事件：${firedEvent}`);
+      }
+
+      updateMovementSystem(dt, player, input.moveX, input.moveY, enemies, grid, activeMap);
       weaponSystem.update(
         dt,
         player,
@@ -236,6 +355,7 @@ async function bootstrap(): Promise<void> {
         prng,
         sound,
         feedback,
+        activeMap,
       );
       damageTexts.update(dt);
 
@@ -253,9 +373,15 @@ async function bootstrap(): Promise<void> {
       hud.updateFast(player, build, elapsed, bossInfo);
 
       if (bossKilled) {
-        showEndModal(true);
+        playStoryHook(activeStage.storyHooks?.onVictory, () => {
+          showEndModal(true);
+        });
       } else if (player.hp <= 0) {
         showEndModal(false);
+      } else if (bossSpawnedNow) {
+        playStoryHook(activeStage.storyHooks?.onBossSpawn, () => {
+          phase = 'PLAYING';
+        });
       } else if (build.xp >= build.nextLevelXp) {
         build.xp -= build.nextLevelXp;
         build.level++;

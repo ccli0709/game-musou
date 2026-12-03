@@ -1,4 +1,12 @@
-import { Container, Particle, ParticleContainer, Texture, TilingSprite } from 'pixi.js';
+import {
+  Container,
+  Graphics,
+  Particle,
+  ParticleContainer,
+  Texture,
+  TilingSprite,
+} from 'pixi.js';
+import { MapConfig } from '../data/types.ts';
 import {
   ENEMY_FLAG_BOSS,
   ENEMY_FLAG_ELITE,
@@ -36,6 +44,7 @@ const MAX_VISIBLE_ENTITIES = MAX_ENEMIES + 1;
 export class BatchRenderer {
   public readonly worldContainer = new Container();
   private readonly ground: TilingSprite;
+  private readonly decorGraphics = new Graphics();
   private readonly shadowLayer: ParticleContainer;
   private readonly pickupLayer: ParticleContainer;
   private readonly entityLayer: ParticleContainer;
@@ -163,10 +172,56 @@ export class BatchRenderer {
     }
 
     this.worldContainer.addChild(this.ground);
+    this.worldContainer.addChild(this.decorGraphics);
     this.worldContainer.addChild(this.shadowLayer);
     this.worldContainer.addChild(this.pickupLayer);
     this.worldContainer.addChild(this.entityLayer);
     this.worldContainer.addChild(this.projectileLayer);
+  }
+
+  setMap(map: MapConfig): void {
+    this.ground.tint = map.groundTint || '#ffffff';
+    const g = this.decorGraphics;
+    g.clear();
+
+    if (map.arenaBounds) {
+      const hw = map.arenaBounds.halfW;
+      const hh = map.arenaBounds.halfH * PERSPECTIVE_Y_SCALE;
+      g.rect(-hw, -hh, hw * 2, hh * 2);
+      g.stroke({ color: 0xef4444, width: 4, alpha: 0.65 });
+    }
+
+    for (const obs of map.obstacles) {
+      const sy = obs.y * PERSPECTIVE_Y_SCALE;
+      const kind = obs.kind ?? 'pillar';
+
+      if (kind === 'pit') {
+        // Low water / pit obstacle (blocks movement, projectiles pass over)
+        g.ellipse(obs.x, sy, obs.radius, obs.radius * PERSPECTIVE_Y_SCALE);
+        g.fill({ color: 0x0f172a });
+        g.stroke({ color: 0x38bdf8, width: 2.5, alpha: 0.7 });
+        g.ellipse(obs.x, sy + 2, obs.radius * 0.72, obs.radius * PERSPECTIVE_Y_SCALE * 0.72);
+        g.fill({ color: 0x0369a1, alpha: 0.55 });
+      } else {
+        // High stone pillar (blocks movement AND projectiles)
+        g.ellipse(obs.x, sy + 4, obs.radius * 1.05, obs.radius * 0.65);
+        g.fill({ color: 0x000000, alpha: 0.45 });
+
+        const pillarH = obs.radius * 1.1;
+        g.roundRect(
+          obs.x - obs.radius,
+          sy - pillarH,
+          obs.radius * 2,
+          pillarH + obs.radius * 0.35,
+          10,
+        );
+        g.fill({ color: 0x475569 });
+        g.stroke({ color: 0x94a3b8, width: 2 });
+
+        g.ellipse(obs.x, sy - pillarH + 4, obs.radius, obs.radius * 0.55);
+        g.fill({ color: 0x64748b });
+      }
+    }
   }
 
   resize(w: number, h: number): void {
@@ -188,9 +243,11 @@ export class BatchRenderer {
     const halfW = this.viewW * 0.5;
     const halfH = this.viewH * 0.5;
 
-    // Scroll infinite ground tiling
+    // Scroll infinite ground tiling & static map decor
     this.ground.tilePosition.x = -camX + halfW;
     this.ground.tilePosition.y = -camY * PERSPECTIVE_Y_SCALE + halfH;
+    this.decorGraphics.x = -camX + halfW;
+    this.decorGraphics.y = -camY * PERSPECTIVE_Y_SCALE + halfH;
 
     // 1. Frustum Cull & Bucket Assignment
     const minSx = -CULL_PADDING;

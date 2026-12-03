@@ -1,9 +1,9 @@
 import { SoundBank } from '../audio/SoundBank.ts';
+import { DifficultyConfig } from '../core/MetaSave.ts';
 import { PRNG } from '../core/PRNG.ts';
-import { WAVE_PHASES } from '../data/waves.ts';
+import { GameContentBundle, StageConfig } from '../data/types.ts';
 import {
   ENEMY_FLAG_BOSS,
-  ENEMY_FLAG_ELITE,
   EnemyPool,
   MAX_ENEMIES,
 } from '../ecs/EnemyPool.ts';
@@ -21,21 +21,18 @@ export class WaveSpawner {
   private spawnTimer = 0;
   private bossJumpCd = 4.0;
   private bossWasAirborne = false;
-  private triggered90 = false;
-  private triggered150 = false;
-  private triggered210 = false;
   private triggeredBoss = false;
 
   reset(): void {
     this.spawnTimer = 0;
     this.bossJumpCd = 4.0;
     this.bossWasAirborne = false;
-    this.triggered90 = false;
-    this.triggered150 = false;
-    this.triggered210 = false;
     this.triggeredBoss = false;
   }
 
+  /**
+   * Returns true on the exact tick the stage Boss spawns.
+   */
   update(
     dt: number,
     elapsed: number,
@@ -48,20 +45,27 @@ export class WaveSpawner {
     bossInfoOut: BossHudInfo,
     sound: SoundBank,
     feedback: CombatFeedback,
-  ): void {
-    // 1. Select wave phase
-    let phase = WAVE_PHASES[WAVE_PHASES.length - 1];
-    for (let i = 0; i < WAVE_PHASES.length; i++) {
-      if (elapsed >= WAVE_PHASES[i].startSec && elapsed < WAVE_PHASES[i].endSec) {
-        phase = WAVE_PHASES[i];
+    stage: StageConfig,
+    difficulty: DifficultyConfig,
+    content: GameContentBundle,
+  ): boolean {
+    let bossSpawnedNow = false;
+    const curve = stage.waveCurve;
+    let phase = curve[curve.length - 1];
+    for (let i = 0; i < curve.length; i++) {
+      if (elapsed >= curve[i].startSec && elapsed < curve[i].endSec) {
+        phase = curve[i];
         break;
       }
     }
 
+    const totalHpScale = stage.hpScale * difficulty.hpMult;
+    const totalSpdScale = stage.speedScale * difficulty.speedMult;
+
     const minR = Math.max(viewW, viewH) * 0.56;
     const maxR = minR + 240;
 
-    // 2. Regular wave trickle/horde spawning
+    // 1. Regular wave spawning driven by Stage waveCurve
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0 && enemies.count < phase.targetCount) {
       this.spawnTimer = phase.spawnInterval;
@@ -79,58 +83,43 @@ export class WaveSpawner {
               ? 1
               : 2;
 
-        const baseHp = typeId === 2 ? 75 : typeId === 1 ? 16 : 26;
-        const baseSpeed = typeId === 1 ? 142 : typeId === 2 ? 78 : 102;
-        const radius = typeId === 2 ? 15 : typeId === 1 ? 10 : 12;
+        const cfg = content.enemyByTypeIndex[typeId];
+        const baseHp = cfg?.baseHp ?? (typeId === 2 ? 80 : typeId === 1 ? 16 : 26);
+        const baseSpeed = cfg?.baseSpeed ?? (typeId === 1 ? 145 : typeId === 2 ? 78 : 102);
+        const radius = cfg?.radius ?? (typeId === 2 ? 15 : typeId === 1 ? 10 : 12);
+        const kbResist = cfg?.knockbackResist ?? (typeId === 2 ? 0.55 : 0);
 
         enemies.spawn({
           x: player.x + Math.cos(angle) * dist,
           y: player.y + Math.sin(angle) * dist,
-          hp: baseHp * phase.hpMult,
-          speed: baseSpeed * phase.speedMult,
+          hp: baseHp * phase.hpMult * totalHpScale,
+          speed: baseSpeed * phase.speedMult * totalSpdScale,
           radius,
-          knockbackResist: typeId === 2 ? 0.55 : 0,
+          knockbackResist: kbResist,
           typeId,
         });
       }
     }
 
-    // 3. Scripted Timeline Events
-    if (!this.triggered90 && elapsed >= 90) {
-      this.triggered90 = true;
-      this.spawnElite(player, minR + 80, 1.5, enemies, prng);
-    }
-
-    if (!this.triggered150 && elapsed >= 150) {
-      this.triggered150 = true;
-      // Ring Siege: 40 fast mobs surrounding player + 2 elites
-      this.spawnRing(player, minR + 40, 40, 1, 28, 155, enemies);
-      this.spawnElite(player, minR + 80, 2.2, enemies, prng);
-      this.spawnElite(player, minR + 80, 2.2, enemies, prng);
-    }
-
-    if (!this.triggered210 && elapsed >= 210) {
-      this.triggered210 = true;
-      this.spawnElite(player, minR + 80, 3.0, enemies, prng);
-      this.spawnElite(player, minR + 80, 3.0, enemies, prng);
-    }
-
-    if (!this.triggeredBoss && elapsed >= 270) {
+    // 2. Stage Boss spawn
+    if (!this.triggeredBoss && elapsed >= stage.bossSpawnSec) {
       this.triggeredBoss = true;
+      bossSpawnedNow = true;
+      const bossCfg = content.enemyById[stage.bossId];
       const angle = prng.next() * Math.PI * 2;
       enemies.spawn({
         x: player.x + Math.cos(angle) * (minR + 60),
         y: player.y + Math.sin(angle) * (minR + 60),
-        hp: 9500,
-        speed: 112,
-        radius: 30,
-        knockbackResist: 0.96,
-        typeId: 3,
+        hp: (bossCfg?.baseHp ?? 9500) * totalHpScale,
+        speed: (bossCfg?.baseSpeed ?? 112) * totalSpdScale,
+        radius: bossCfg?.radius ?? 30,
+        knockbackResist: bossCfg?.knockbackResist ?? 0.96,
+        typeId: bossCfg?.typeIndex ?? 3,
         flags: ENEMY_FLAG_BOSS,
       });
     }
 
-    // 4. Boss Fake-Z Leap & Slam AI
+    // 3. Boss Fake-Z Leap & Slam AI
     bossInfoOut.active = false;
     for (let i = 0; i < enemies.count; i++) {
       if ((enemies.flags[i] & ENEMY_FLAG_BOSS) === 0) continue;
@@ -143,7 +132,6 @@ export class WaveSpawner {
       if (z > 4) {
         this.bossWasAirborne = true;
       } else if (this.bossWasAirborne && z <= 0) {
-        // Boss slam landing
         this.bossWasAirborne = false;
         sound.play('bossSlam');
         feedback.shake = Math.min(16, feedback.shake + 11);
@@ -162,8 +150,18 @@ export class WaveSpawner {
           ttl: 0.3,
           pierce: 0,
         });
-        // Summon 12 minions around Boss
-        this.spawnRing({ ...player, x: bx, y: by }, 70, 12, 1, 35, 150, enemies);
+        for (let m = 0; m < 12; m++) {
+          if (enemies.count >= MAX_ENEMIES) break;
+          const a = (m / 12) * Math.PI * 2;
+          enemies.spawn({
+            x: bx + Math.cos(a) * 70,
+            y: by + Math.sin(a) * 70,
+            hp: 35 * totalHpScale,
+            speed: 150 * totalSpdScale,
+            radius: 11,
+            typeId: 1,
+          });
+        }
       }
 
       this.bossJumpCd -= dt;
@@ -178,48 +176,7 @@ export class WaveSpawner {
       }
       break;
     }
-  }
 
-  private spawnElite(
-    player: PlayerState,
-    dist: number,
-    hpScale: number,
-    enemies: EnemyPool,
-    prng: PRNG,
-  ): void {
-    const a = prng.next() * Math.PI * 2;
-    enemies.spawn({
-      x: player.x + Math.cos(a) * dist,
-      y: player.y + Math.sin(a) * dist,
-      hp: 420 * hpScale,
-      speed: 118,
-      radius: 22,
-      knockbackResist: 0.78,
-      typeId: 2,
-      flags: ENEMY_FLAG_ELITE,
-    });
-  }
-
-  private spawnRing(
-    center: { x: number; y: number },
-    radius: number,
-    count: number,
-    typeId: number,
-    hp: number,
-    speed: number,
-    enemies: EnemyPool,
-  ): void {
-    for (let i = 0; i < count; i++) {
-      if (enemies.count >= MAX_ENEMIES) break;
-      const a = (i / count) * Math.PI * 2;
-      enemies.spawn({
-        x: center.x + Math.cos(a) * radius,
-        y: center.y + Math.sin(a) * radius,
-        hp,
-        speed,
-        radius: 11,
-        typeId,
-      });
-    }
+    return bossSpawnedNow;
   }
 }

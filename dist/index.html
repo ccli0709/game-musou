@@ -282,8 +282,175 @@
       .btn-primary:hover {
         background: #1d4ed8;
       }
+
+      /* Lobby Modal */
+      .lobby-panel {
+        width: min(920px, 94vw);
+        max-height: 90vh;
+        overflow-y: auto;
+        background: #161b22;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 14px;
+        padding: 22px;
+      }
+      .lobby-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .lobby-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 18px;
+      }
+      @media (max-width: 720px) {
+        .lobby-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .stage-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .stage-card {
+        text-align: left;
+        background: #0d1117;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        padding: 12px 14px;
+        color: inherit;
+        cursor: pointer;
+      }
+      .stage-card.active {
+        border-color: #38bdf8;
+        background: #131d2b;
+      }
+      .stage-card:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .diff-bar {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .diff-btn {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: #0d1117;
+        color: inherit;
+        cursor: pointer;
+      }
+      .diff-btn.active {
+        background: #18202c;
+      }
+      .diff-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .talent-box {
+        background: #0d1117;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .talent-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .talent-buy {
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: none;
+        background: #ca8a04;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .talent-buy:disabled {
+        background: #27272a;
+        color: #71717a;
+        cursor: not-allowed;
+      }
+
+      /* Battlefield Event Toast & Story Overlay */
+      #event-toast {
+        position: fixed;
+        top: 102px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 8px 20px;
+        border-radius: 99px;
+        background: rgba(185, 28, 28, 0.88);
+        border: 1px solid rgba(252, 165, 165, 0.65);
+        color: #fef2f2;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        z-index: 30;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+      #event-toast.open {
+        opacity: 1;
+      }
+      #story-modal {
+        align-items: flex-end;
+        padding-bottom: 36px;
+        background: rgba(9, 12, 16, 0.55);
+      }
+      .story-box {
+        width: min(720px, 92vw);
+        background: rgba(13, 17, 23, 0.95);
+        border: 1px solid rgba(125, 211, 252, 0.45);
+        border-radius: 12px;
+        padding: 18px 22px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      }
+      .story-speaker {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 6px;
+        background: #0284c7;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 8px;
+      }
+      .story-text {
+        font-size: 16px;
+        line-height: 1.6;
+        color: #f1f5f9;
+        min-height: 48px;
+      }
+      .story-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 12px;
+      }
     </style>
-    <script type="module" crossorigin src="/assets/index-C-cig6XH.js"></script>
+    <script type="module" crossorigin src="/assets/index-CDHa_udm.js"></script>
   </head>
   <body>
     <div id="app"></div>
@@ -298,6 +465,22 @@
     <div id="boss-bar-wrap">
       <div id="boss-bar-label">深淵領主 BOSS</div>
       <div id="boss-bar-track"><div id="boss-bar-fill"></div></div>
+    </div>
+
+    <div id="event-toast"></div>
+
+    <div id="story-modal" class="modal-backdrop">
+      <div class="story-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span id="story-speaker" class="story-speaker"></span>
+          <span id="story-title" style="font-size:12px;color:#94a3b8"></span>
+        </div>
+        <div id="story-text" class="story-text"></div>
+        <div class="story-actions">
+          <button id="btn-story-skip" class="btn-primary" style="margin-top:0;padding:6px 14px;font-size:13px;background:#30363d">跳過</button>
+          <button id="btn-story-next" class="btn-primary" style="margin-top:0;padding:6px 16px;font-size:13px">下一句 [Space]</button>
+        </div>
+      </div>
     </div>
 
     <div id="hud">
@@ -330,11 +513,42 @@
       </div>
     </div>
 
+    <div id="lobby-modal" class="modal-backdrop">
+      <div class="lobby-panel">
+        <div class="lobby-header">
+          <div>
+            <div style="font-size:22px;font-weight:800;color:#7dd3fc">2.5D 無雙割草 — 出擊大廳</div>
+            <div style="font-size:12px;color:#8b949e">選擇關卡與難度，或消耗魂晶強化永久天賦</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-size:15px;font-weight:700;color:#fde047">魂晶：<span id="lobby-souls">0</span></div>
+            <a href="/admin.html" style="font-size:12px;color:#93c5fd;text-decoration:none;border:1px solid rgba(147,197,253,0.4);padding:4px 10px;border-radius:6px">後台 CMS</a>
+          </div>
+        </div>
+        <div class="lobby-grid">
+          <div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#cbd5e1">關卡選擇</div>
+            <div id="lobby-stages" class="stage-list"></div>
+            <div style="font-size:13px;font-weight:700;margin-top:14px;color:#cbd5e1">難度階梯</div>
+            <div id="lobby-diffs" class="diff-bar"></div>
+            <button id="btn-start-stage" class="btn-primary" style="width:100%;margin-top:14px">開始出擊</button>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#cbd5e1">局外永久天賦</div>
+            <div id="lobby-talents" class="talent-box"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div id="gameover-modal" class="modal-backdrop">
-      <div class="modal-panel" style="text-align: center; width: min(420px, 90vw)">
+      <div class="modal-panel" style="text-align: center; width: min(440px, 90vw)">
         <div id="end-title" class="modal-title" style="color: #f87171">戰敗結算</div>
         <div id="gameover-stats" class="modal-sub" style="margin-top: 12px; font-size: 15px; color: #e6edf3"></div>
-        <button id="btn-restart" class="btn-primary">重新開始</button>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <button id="btn-restart" class="btn-primary">再次挑戰</button>
+          <button id="btn-back-lobby" class="btn-primary" style="background:#30363d">返回大廳</button>
+        </div>
       </div>
     </div>
 

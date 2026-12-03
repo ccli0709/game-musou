@@ -21,6 +21,10 @@
 | G-01 | 局內節奏 | 單局時長 | `LOCKED` | **短局快節奏 3–5 分鐘**：高密度刷怪與快速數值膨脹，3 分鐘精英潮、5 分鐘 Boss 決戰 |
 | G-02 | 構築系統 | 武器與被動槽位 | `LOCKED` | **6 武器 + 6 被動 + 超武合成 (Evolution)**，全資料驅動 (Data-Driven Configs) |
 | G-03 | 2.5D 物理 | Fake-Z 戰鬥互動 | `LOCKED` | **Z 軸支援擊飛、彈跳、拋物線投射物與地面陰影**；命中判定仍在 XY 平面 + Z 高度容差 |
+| A-01 | 後台儲存 | CMS 資料同步架構 | `LOCKED` | **Vite Dev Middleware 本地寫檔** (`public/data/*.json`)：零外部 DB、改完即生效、支援 Git 版控 |
+| A-02 | 闖關成長 | 局外進度與難度模型 | `LOCKED` | **關卡解鎖 + 局外天賦強化 (魂晶/金幣) + 三階難度**（普通 1.0x / 困難 1.6x / 煉獄 2.5x） |
+| A-03 | 地圖劇情 | 場景互動與敘事系統 | `LOCKED` | **多主題地圖（邊界/障礙物/濾鏡）+ 事件驅動對話劇情**（開戰/波次/Boss/通關觸發） |
+| A-04 | 後台入口 | Admin UI 隔離方式 | `LOCKED` | **Vite Multi-Page (`/admin.html`)**：與遊戲主 Bundle 隔離，含關卡時間軸預覽與關聯校驗 |
 
 ---
 
@@ -251,3 +255,66 @@ Stage (Container)
 - 角色與怪物：`player_0..1`, `enemy_normal_0..1`, `enemy_flash`, `enemy_fast_0..1`, `enemy_tank_0..1`, `enemy_boss_0..1`
 - 投射物與 VFX：`proj_knife`, `proj_bomb`, `proj_orbit`, `proj_boomerang`, `vfx_explosion`, `vfx_slash`, `vfx_lightning`
 - 掉落物：`gem_0..2`, `pickup_magnet`, `pickup_heal`
+
+---
+
+## 9. 闖關模型與 CMS 後台擴充規格 (Phase 2: M6–M9)
+
+### 9.1 資料驅動內容庫 (`public/data/*.json`)
+將原本寫死在 `src/data/*.ts` 的設定全面外移為可由後台編輯的 JSON 集合，透過唯一 `id` 進行關聯檢查：
+
+```text
+public/data/
+├── enemies.json    # 怪物原型：id, name, baseHp, baseSpeed, radius, kbResist, spriteKey, tint, flags
+├── weapons.json    # 武器與超武數值：id, name, evoName, evoPassiveId, levels[1..6] (cd, dmg, count, pierce, area)
+├── passives.json   # 被動數值：id, name, statKey, perLevelDelta, maxLevel
+├── maps.json       # 地圖主題：id, name, groundTileKey, ambientTint, arenaBounds(nullable), obstacles[]
+├── events.json     # 戰場事件：id, name, triggerType, triggerValue, actionType, payload (圍城/精英/補給/天候)
+├── stories.json    # 劇情對話腳本：id, title, lines[{ speaker, portraitKey, text, side }]
+└── stages.json     # 關卡總表：id, order, name, mapId, waveCurve[], eventIds[], bossId, storyHooks{}, rewards
+```
+
+### 9.2 闖關難度與局外成長 (Campaign & Meta-Progression)
+- **三階難度倍率**：
+  - `NORMAL`：`hpMult = 1.0`, `speedMult = 1.0`, `rewardMult = 1.0`
+  - `HARD`：`hpMult = 1.6`, `speedMult = 1.12`, `rewardMult = 1.6`（需先通關該關卡 `NORMAL` 解鎖）
+  - `HELL`：`hpMult = 2.5`, `speedMult = 1.25`, `rewardMult = 2.5`（需先通關該關卡 `HARD` 解鎖）
+- **局外存檔 (`localStorage: musou_save_v1`)**：
+  - 紀錄：`unlockedStageOrder`、各關卡已通關最高難度、`souls`（魂晶貨幣）、`talents`（局外永久天賦等級：基礎攻擊、最大生命、移動速度、經驗倍率、復活次數）。
+  - 進入關卡時將 `talents` 加成注入 `PlayerState` 與 `PlayerBuild` 初始值。
+
+### 9.3 多主題地圖與事件/劇情引擎
+- **地圖邊界與障礙物 (`MapConfig`)**：
+  - `arenaBounds`：若為 `null` 維持無限平鋪；若設定 `{ halfW, halfH }` 則在 `MovementSystem` 中將玩家與怪物位置鉗制於邊界內並繪製邊界警戒線。
+  - `obstacles`：靜態圓形障礙物陣列 `{ x, y, radius, kind: 'pillar' | 'pit', blocksProjectiles: boolean }`。所有障礙物均阻擋玩家與地面怪物移動（$O(K_{obs})$ 圓形推擠）；若 `blocksProjectiles = true`（如石柱），還會阻擋低空投射物（飛刀/戰斧撞柱銷毀、炸彈低空撞柱引爆），而水坑 (`pit`) 僅阻擋移動、允許子彈越過。
+- **事件與劇情排程 (`EventRunner` & `StoryOverlay`)**：
+  - 觸發時機：`ON_START`、`ON_TIME(sec)`、`ON_KILLS(n)`、`ON_BOSS_SPAWN`、`ON_VICTORY`。
+  - 觸發劇情時暫停模擬迴圈 (`phase = 'STORY'`)，顯示對話框（支援打字機跳過與空白鍵推進），結束後自動恢復或執行對應戰場事件（如刷出伏兵或空投磁鐵）。
+
+### 9.4 Vite 本地 CMS 後台 (`/admin.html`)
+- **Vite Multi-Page 設定**：`vite.config.ts` 新增 `rollupOptions.input: { game: 'index.html', admin: 'admin.html' }`，確保遊戲本體不載入任何後台 UI 程式碼。
+- **Dev Server Middleware (`vite-plugin-cms.ts`)**：
+  - `GET /api/cms/all`：一次讀取 `public/data/*.json` 回傳。
+  - `PUT /api/cms/:collection`：接收 JSON payload，執行**型別與引用完整性校驗**（例如檢查 `stages.json` 引用的 `mapId` / `bossId` / `eventIds` 是否存在），通過後寫回 `public/data/<collection>.json`。
+- **後台管理模組**：
+  1. **怪物庫**：CRUD + 數值/抗擊退/旗標設定。
+  2. **武器與被動庫**：6 階數值曲線編輯 + 超武配方綁定。
+  3. **地圖編輯器**：主題配色、邊界大小設定、Canvas 點擊擺放/刪除障礙物。
+  4. **事件與劇情編輯器**：對話腳本順序編輯、觸發條件與事件動作設定。
+  5. **關卡編排器**：視覺化波次時間軸（0:00–5:00 曲線預覽）+ 關聯事件/劇情掛載 + 一鍵「跳轉測試該關卡」按鈕。
+
+### 9.5 擴充里程碑 (M6–M9)
+- **M6：資料層抽離與關卡選擇 / 局外天賦系統** `[COMPLETED]`
+  - 建立 `public/data/*.json`（`enemies`, `weapons`, `passives`, `maps`, `events`, `stories`, `stages`）與執行期 `ContentLoader` (`src/data/ContentLoader.ts`)。
+  - 實作 `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`)：支援 3 個漸進關卡、Normal/Hard/Hell 難度倍率與解鎖、5 種局外魂晶天賦強化與 URL `?stage=&diff=` 直連啟動。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M7：多主題地圖、障礙物碰撞與事件/劇情引擎** `[COMPLETED]`
+  - `MovementSystem` (`src/systems/MovementSystem.ts`) 支援競技場邊界鉗制與靜態圓形障礙物 $O(K_{obs})$ 推擠。
+  - `BatchRenderer` (`src/render/BatchRenderer.ts`) 實作 `setMap()`：主題地面色調、紅色邊界警戒線與 2.5D 石柱障礙物渲染。
+  - `EventRunner` (`src/systems/EventRunner.ts`) 與 `StoryOverlay` (`src/ui/StoryOverlay.ts`) 實現資料驅動戰場事件橫幅與開戰/Boss/通關對話腳本（支援 `Space` 推進 / `Esc` 跳過）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M8：Vite CMS Middleware 與 `/admin.html` 基礎 CRUD**
+  - 實作 `vite-plugin-cms.ts` 讀寫 API 與引用校驗。
+  - 建立 `/admin.html` 分頁管理介面（怪物、武器、事件、劇情 CRUD）。
+- **M9：視覺化地圖擺設與關卡波次編排器**
+  - `/admin.html` 加入 Canvas 障礙物擺放器、波次曲線圖預覽與一鍵帶參數啟動試玩（`/index.html?stage=<id>&diff=<tier>`）。

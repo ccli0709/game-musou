@@ -1,0 +1,46 @@
+[
+  {
+    "id": "slime",
+    "typeIndex": 0,
+    "name": "赤紅史萊姆",
+    "baseHp": 26,
+    "baseSpeed": 102,
+    "radius": 12,
+    "knockbackResist": 0,
+    "xpValue": 10,
+    "flags": 0
+  },
+  {
+    "id": "imp",
+    "typeIndex": 1,
+    "name": "疾風小鬼",
+    "baseHp": 16,
+    "baseSpeed": 145,
+    "radius": 10,
+    "knockbackResist": 0,
+    "xpValue": 14,
+    "flags": 0
+  },
+  {
+    "id": "shield_orc",
+    "typeIndex": 2,
+    "name": "重裝盾衛",
+    "baseHp": 80,
+    "baseSpeed": 78,
+    "radius": 15,
+    "knockbackResist": 0.55,
+    "xpValue": 28,
+    "flags": 0
+  },
+  {
+    "id": "abyss_lord",
+    "typeIndex": 3,
+    "name": "深淵領主",
+    "baseHp": 9500,
+    "baseSpeed": 112,
+    "radius": 30,
+    "knockbackResist": 0.96,
+    "xpValue": 500,
+    "flags": 2
+  }
+]

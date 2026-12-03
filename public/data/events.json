@@ -1,0 +1,26 @@
+[
+  {
+    "id": "evt_elite_90",
+    "name": "先遣精英來襲",
+    "triggerType": "ON_TIME",
+    "triggerValue": 90,
+    "actionType": "SPAWN_ELITE",
+    "payload": { "count": 1, "hpScale": 1.5 }
+  },
+  {
+    "id": "evt_ring_siege_150",
+    "name": "疾風圍城",
+    "triggerType": "ON_TIME",
+    "triggerValue": 150,
+    "actionType": "RING_SIEGE",
+    "payload": { "ringCount": 40, "eliteCount": 2, "hpScale": 2.2 }
+  },
+  {
+    "id": "evt_elite_squad_210",
+    "name": "重裝精英小隊",
+    "triggerType": "ON_TIME",
+    "triggerValue": 210,
+    "actionType": "SPAWN_ELITE",
+    "payload": { "count": 2, "hpScale": 3.0 }
+  }
+]

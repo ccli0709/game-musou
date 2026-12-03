@@ -1,5 +1,6 @@
 import { SoundBank } from '../audio/SoundBank.ts';
 import { PRNG } from '../core/PRNG.ts';
+import { MapConfig, MapObstacle } from '../data/types.ts';
 import { DamageTextPool } from '../ecs/DamageTextPool.ts';
 import {
   ENEMY_FLAG_BOSS,
@@ -129,6 +130,24 @@ export interface CombatFeedback {
   shake: number;
 }
 
+function hitsBlockingObstacle(
+  px: number,
+  py: number,
+  pRad: number,
+  obstacles: MapObstacle[] | undefined,
+): boolean {
+  if (!obstacles || obstacles.length === 0) return false;
+  for (let i = 0; i < obstacles.length; i++) {
+    const obs = obstacles[i];
+    if (obs.blocksProjectiles === false) continue;
+    const dx = px - obs.x;
+    const dy = py - obs.y;
+    const r = pRad + obs.radius;
+    if (dx * dx + dy * dy <= r * r) return true;
+  }
+  return false;
+}
+
 export function updateCollisionSystem(
   dt: number,
   player: PlayerState,
@@ -140,7 +159,9 @@ export function updateCollisionSystem(
   prng: PRNG,
   sound: SoundBank,
   feedback: CombatFeedback,
+  map?: MapConfig,
 ): boolean {
+  const obstacles = map?.obstacles;
   let bossKilled = false;
 
   let p = 0;
@@ -175,7 +196,7 @@ export function updateCollisionSystem(
       projectiles.z[p] += projectiles.vz[p] * dt;
       projectiles.rotation[p] += dt * 8;
 
-      if (projectiles.z[p] <= 0) {
+      if (projectiles.z[p] <= 0 || (projectiles.z[p] < 48 && hitsBlockingObstacle(px, py, projectiles.radius[p], obstacles))) {
         const aoe = projectiles.aoeRadius[p];
         const dmg = projectiles.damage[p];
         const hits = grid.queryRadius(px, py, aoe, enemies.x, enemies.y, HIT_QUERY_BUF);
@@ -232,6 +253,13 @@ export function updateCollisionSystem(
 
       p++;
       continue;
+    }
+
+    if (kind === PROJ_KIND_BOOMERANG) {
+      if (hitsBlockingObstacle(px, py, projectiles.radius[p] * 0.7, obstacles)) {
+        projectiles.removeAt(p);
+        continue;
+      }
     }
 
     // Periodic hit cooldown for piercing/continuous weapons (Orbit, Slash, Boomerang)
@@ -303,6 +331,10 @@ export function updateCollisionSystem(
 
     if (kind === PROJ_KIND_KNIFE) {
       const pRad = projectiles.radius[p];
+      if (hitsBlockingObstacle(px, py, pRad * 0.6, obstacles)) {
+        projectiles.removeAt(p);
+        continue;
+      }
       const hits = grid.queryRadius(px, py, pRad + 16, enemies.x, enemies.y, HIT_QUERY_BUF);
       let consumed = false;
 

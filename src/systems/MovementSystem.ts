@@ -1,3 +1,4 @@
+import { MapConfig } from '../data/types.ts';
 import { ENEMY_FLAG_FACING_LEFT, EnemyPool } from '../ecs/EnemyPool.ts';
 import { SpatialHashGrid } from '../spatial/SpatialHashGrid.ts';
 
@@ -31,6 +32,7 @@ export function updateMovementSystem(
   moveY: number,
   enemies: EnemyPool,
   grid: SpatialHashGrid,
+  map?: MapConfig,
 ): void {
   // 1. Player movement & i-frame tick
   if (player.invulnTimer > 0) {
@@ -41,6 +43,34 @@ export function updateMovementSystem(
     player.y += moveY * player.speed * dt;
     if (moveX < -0.05) player.facingLeft = true;
     else if (moveX > 0.05) player.facingLeft = false;
+  }
+
+  const obstacles = map?.obstacles;
+  const obsCount = obstacles ? obstacles.length : 0;
+  const bounds = map?.arenaBounds ?? null;
+
+  // Player vs static obstacles + arena bounds
+  if (obsCount > 0 && obstacles) {
+    for (let o = 0; o < obsCount; o++) {
+      const obs = obstacles[o];
+      const dx = player.x - obs.x;
+      const dy = player.y - obs.y;
+      const minD = player.radius + obs.radius;
+      const dSq = dx * dx + dy * dy;
+      if (dSq < minD * minD) {
+        const d = Math.sqrt(dSq) || 0.01;
+        player.x = obs.x + (dx / d) * minD;
+        player.y = obs.y + (dy / d) * minD;
+      }
+    }
+  }
+  if (bounds) {
+    const maxW = bounds.halfW - player.radius;
+    const maxH = bounds.halfH - player.radius;
+    if (player.x < -maxW) player.x = -maxW;
+    else if (player.x > maxW) player.x = maxW;
+    if (player.y < -maxH) player.y = -maxH;
+    else if (player.y > maxH) player.y = maxH;
   }
 
   const count = enemies.count;
@@ -134,6 +164,30 @@ export function updateMovementSystem(
 
     evx[i] = kbVx * 0.85;
     evy[i] = kbVy * 0.85;
+
+    // Enemy vs static obstacles & arena bounds
+    if (obsCount > 0 && obstacles) {
+      for (let o = 0; o < obsCount; o++) {
+        const obs = obstacles[o];
+        const dx = x - obs.x;
+        const dy = y - obs.y;
+        const minD = rA + obs.radius;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < minD * minD) {
+          const d = Math.sqrt(dSq) || 0.01;
+          x = obs.x + (dx / d) * minD;
+          y = obs.y + (dy / d) * minD;
+        }
+      }
+    }
+    if (bounds) {
+      const maxW = bounds.halfW - rA;
+      const maxH = bounds.halfH - rA;
+      if (x < -maxW) x = -maxW;
+      else if (x > maxW) x = maxW;
+      if (y < -maxH) y = -maxH;
+      else if (y > maxH) y = maxH;
+    }
 
     ex[i] = x;
     ey[i] = y;
