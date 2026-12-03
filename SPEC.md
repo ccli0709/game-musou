@@ -1,0 +1,242 @@
+# Web 2.5D 割草遊戲 — 技術開發規格書 (SPEC)
+
+> **Status**: `LOCKED (Ready for M1 Implementation)` | **Last Updated**: 2026-12-02  
+> **Target**: Web 2.5D Survivors-like 割草遊戲（支援 1,500–3,000 實體同屏 @ 60 FPS）
+
+---
+
+## 1. 決策紀錄 (Decision Log)
+
+| ID | 類別 | 決策項目 | 狀態 | 結論與工程意義 |
+| :--- | :--- | :--- | :--- | :--- |
+| D-01 | 視覺架構 | 2.5D 渲染模式 | `LOCKED` | **純 2D 偽 2.5D**：斜俯視角 (`PERSPECTIVE_Y_SCALE = 0.75`) + Fake-Z (`z >= 0`) + Y-Sort + 獨立地面陰影層 |
+| D-02 | 核心玩法 | 戰鬥與操作模型 | `LOCKED` | **Survivors-like**：純移動走位 + 全自動武器循環 + 經驗拾取升級 |
+| D-03 | 效能目標 | 同屏實體規模 | `LOCKED` | **1,500 – 3,000 怪同屏**：嚴格 Zero-GC SoA (`TypedArray`) + Swap-and-Pop |
+| D-04 | 技術棧 | 渲染引擎與工具鏈 | `LOCKED` | **TypeScript + Vite + PixiJS v8** |
+| D-05 | 空間查詢 | 碰撞與尋路演算法 | `LOCKED` | **Flat Int32Array Spatial Hash Grid** + 直接朝向玩家向量 + 軟性分離推擠 |
+| D-06 | 地圖世界 | 場地與地形模式 | `LOCKED` | **無限平鋪草原/荒野**：TilingSprite 無限滾動背景，無硬障礙物 |
+| D-07 | 渲染批次 | 3k 實體 Y-Sort | `LOCKED` | **PixiJS v8 `ParticleContainer` + O(N) Y-Bucket Counting Sort**（單 Atlas 低 Draw Call） |
+| D-08 | UI 框架 | HUD 與選單層 | `LOCKED` | **原生 HTML/CSS Overlay + 輕量狀態訂閱**，與 Canvas 迴圈完全解耦 |
+| D-09 | 美術策略 | 初期資源管線 | `LOCKED` | **程式化生成佔位 Atlas (Graybox)**，驗證手感與 3k 怪效能後替換 |
+| G-01 | 局內節奏 | 單局時長 | `LOCKED` | **短局快節奏 3–5 分鐘**：高密度刷怪與快速數值膨脹，3 分鐘精英潮、5 分鐘 Boss 決戰 |
+| G-02 | 構築系統 | 武器與被動槽位 | `LOCKED` | **6 武器 + 6 被動 + 超武合成 (Evolution)**，全資料驅動 (Data-Driven Configs) |
+| G-03 | 2.5D 物理 | Fake-Z 戰鬥互動 | `LOCKED` | **Z 軸支援擊飛、彈跳、拋物線投射物與地面陰影**；命中判定仍在 XY 平面 + Z 高度容差 |
+
+---
+
+## 2. 系統架構與模擬迴圈
+
+### 2.1 目錄結構
+```text
+src/
+├── main.ts                 # 啟動入口、Pixi Application 初始化、Loop 綁定
+├── core/
+│   ├── GameLoop.ts         # Fixed Timestep (60Hz, dt=1/60) + Accumulator + Max Frame Skip
+│   ├── InputManager.ts     # 鍵盤 (WASD/Arrows) + 虛擬搖桿 (Touch/Mouse Drag) 統一正規化向量
+│   ├── PRNG.ts             # Mulberry32 確定性亂數生成器（利於壓測與重現）
+│   └── GameState.ts        # 全局狀態機 (TITLE / PLAYING / LEVEL_UP / PAUSED / GAME_OVER)
+├── ecs/
+│   ├── EnemyPool.ts        # SoA TypedArrays (MAX_ENEMIES = 4096)
+│   ├── ProjectilePool.ts   # SoA TypedArrays (MAX_PROJECTILES = 2048)
+│   ├── PickupPool.ts       # SoA TypedArrays (MAX_PICKUPS = 4096)
+│   └── DamageTextPool.ts   # SoA TypedArrays (MAX_TEXTS = 512)
+├── spatial/
+│   └── SpatialHashGrid.ts  # Zero-GC Flat Int32Array Linked-List Grid
+├── systems/
+│   ├── MovementSystem.ts   # 玩家移動、怪物追擊 + 軟性推擠、Fake-Z 重力/彈跳整合
+│   ├── WeaponSystem.ts     # 6 武器冷卻計時、自動索敵 (Spatial Grid)、投射物生成
+│   ├── CollisionSystem.ts  # 投射物 vs 怪物、怪物 vs 玩家 (i-frames)、拾取半徑吸取
+│   ├── WaveSpawner.ts      # 0:00~5:00 時間軸刷怪曲線、螢幕外環形生成、精英/Boss 事件
+│   └── UpgradeSystem.ts    # 經驗計算、3 選 1 池抽樣、超武合成檢定
+├── render/
+│   ├── AtlasGenerator.ts   # M1 用 Canvas 2D 程式化生成單張 Sprite Atlas (含純白閃白幀)
+│   ├── WorldRenderer.ts    # TilingSprite 地面 + 攝影機跟隨 (Lerp + Screen Shake)
+│   ├── BatchRenderer.ts    # 陰影層 / 掉落物層 / 實體層 (O(N) Y-Bucket Sort) / 投射物層
+│   └── DamageTextRenderer.ts # BitmapText Pool 渲染
+├── data/
+│   ├── weapons.ts          # 武器 & 超武靜態數值表
+│   ├── passives.ts         # 被動道具數值表
+│   ├── enemies.ts          # 怪物類型 (體型、血量、速度、經驗值、抗擊飛係數)
+│   └── waves.ts            # 3–5 分鐘快節奏波次表
+└── ui/
+    ├── HudOverlay.ts       # 血條、經驗條、計時器、擊殺數、武器/被動圖示欄、FPS/Entity Debug
+    └── LevelUpModal.ts     # 3 選 1 升級卡片、超武提示
+```
+
+### 2.2 Fixed Timestep 迴圈規範
+- **邏輯更新 (`fixedUpdate`)**：固定 `FIXED_DT = 1 / 60` 秒（`16.666ms`）。
+- **Spiral of Death 防護**：單幀 `frameDt` 上限鉗制為 `0.1s`（最多追趕 6 次 fixed step）。
+- **Zero-GC 鐵律**：`fixedUpdate` 內嚴禁 `new`、`[]` 字面量分配、`Map/Set` 動態寫入、`Array.prototype.map/filter/sort`。所有暫存結果寫入模組級預配置緩衝區（如 `scratchIds = new Int32Array(256)`）。
+
+---
+
+## 3. 2.5D 空間座標與 Fake-Z 物理模型
+
+### 3.1 座標系統與螢幕投影
+- 世界邏輯座標為 `(x, y, z)`：
+  - `(x, y)`：地面平面座標（用於所有移動、距離、Spatial Grid 碰撞）。
+  - `z >= 0`：離地高度（正值向上）。
+- **投影常數**：`PERSPECTIVE_Y_SCALE = 0.75`（模擬約 48° 斜俯視角，壓縮縱軸距離感）。
+- **攝影機變換**：
+  $$\text{groundScreenX} = (x - \text{camX}) + \text{halfW}$$
+  $$\text{groundScreenY} = (y - \text{camY}) \times 0.75 + \text{halfH}$$
+  $$\text{bodyScreenY} = \text{groundScreenY} - z$$
+
+### 3.2 地面陰影表現
+- 陰影固定渲染於 `(groundScreenX, groundScreenY)`。
+- 隨高度 `z` 動態衰減（無需每幀配置物件，直接在寫入 `ShadowLayer` Particle 時計算）：
+  - `shadowScale = Math.max(0.35, 1.0 - z * 0.004)`
+  - `shadowAlpha = Math.max(0.15, 0.55 - z * 0.003)`
+
+### 3.3 Fake-Z 物理積分 (每 `fixedUpdate`)
+```ts
+// 適用於被擊飛的怪物與拋物線投射物
+vz[i] -= GRAVITY * dt; // GRAVITY ≈ 1400 px/s²
+z[i] += vz[i] * dt;
+if (z[i] <= 0) {
+  z[i] = 0;
+  if (vz[i] < -BOUNCE_THRESHOLD) {
+    vz[i] = -vz[i] * restitution; // 彈跳衰減 (怪物 ~0.25, 彈跳炸彈 ~0.65)
+  } else {
+    vz[i] = 0;
+  }
+}
+```
+- **Z 軸命中容差**：地面武器僅判定 `z[enemy] < 60`（避免飛太高打不到）；對空/爆炸/AOE 武器忽略 Z 軸或使用球體距離。
+
+---
+
+## 4. SoA 記憶體佈局 (Structure of Arrays)
+
+所有動態實體池採用 **Dense Array + Swap-and-Pop** 刪除機制：`count` 代表當前活躍數量，活躍索引永遠佔據 `[0, count - 1]`，系統遍歷時為連續記憶體掃描（Cache-friendly）。
+
+### 4.1 `EnemyPool` (`MAX_ENEMIES = 4096`)
+| 欄位 | TypedArray | 單位 / 用途 |
+| :--- | :--- | :--- |
+| `x, y, z` | `Float32Array` | 世界座標 |
+| `vx, vy, vz` | `Float32Array` | 速度向量（含擊退殘餘速度與 Z 軸擊飛） |
+| `hp, maxHp` | `Float32Array` | 血量 |
+| `speed` | `Float32Array` | 基礎移動速度 |
+| `radius` | `Float32Array` | 碰撞/分離半徑 |
+| `flashTimer` | `Float32Array` | 受擊閃白剩餘時間 (>0 時切換為白化幀或 Tint) |
+| `knockbackResist` | `Float32Array` | 抗擊退係數 (`0.0` ~ `1.0`, Boss 可設 `0.95`) |
+| `typeId` | `Uint16Array` | 對應 `enemies.ts` 靜態表索引 |
+| `animTime` | `Float32Array` | 行走動畫計時器 |
+| `flags` | `Uint8Array` | Bitmask: `isElite(1)`, `isBoss(2)`, `facingLeft(4)` |
+
+### 4.2 `ProjectilePool` (`MAX_PROJECTILES = 2048`)
+| 欄位 | TypedArray | 用途 |
+| :--- | :--- | :--- |
+| `x, y, z` | `Float32Array` | 世界座標 |
+| `vx, vy, vz` | `Float32Array` | 速度（拋物線型投射物受 `GRAVITY` 影響） |
+| `damage` | `Float32Array` | 傷害值 |
+| `radius` | `Float32Array` | 命中半徑 |
+| `ttl` | `Float32Array` | 剩餘存活秒數 |
+| `pierce` | `Int16Array` | 剩餘穿透次數 (`-1` 為無限穿透如光環/迴旋鏢) |
+| `weaponId` | `Uint16Array` | 來源武器（用於擊殺/DPS 統計與特殊行為分派） |
+| `hitCooldown` | `Float32Array` | 持續型/穿透型武器之單體再命中冷卻 |
+
+### 4.3 `PickupPool` (`MAX_PICKUPS = 4096`)
+- 經驗寶石、磁鐵、回血道具。
+- **防爆池機制 (Gem Merging)**：當 `count > 3500` 時，新掉落的經驗值直接累加到距離最近的一顆現有寶石上並升級其 `tier`（藍 -> 綠 -> 紅），保證永遠不溢出 `MAX_PICKUPS`。
+
+---
+
+## 5. 空間索引：Flat Spatial Hash Grid
+
+用於「怪物間軟性分離」與「武器自動索敵 / 投射物命中判定」，時間複雜度均攤 $O(1)$ 查詢。
+
+### 5.1 結構設計 (Zero-GC Linked List)
+- **Cell 大小**：`CELL_SIZE = 64` px（涵蓋多數小怪直徑的 1.5~2 倍）。
+- **Grid 維度**：採用空間雜湊（Hash Table）覆蓋無限地圖，無需限制世界邊界：
+  - `HASH_BUCKETS = 8192`（2 的冪次，可用 `& 8191` 取代 `%`）。
+  - `bucketHead = new Int32Array(HASH_BUCKETS)`（每幀開頭 `.fill(-1)`）。
+  - `nextInBucket = new Int32Array(MAX_ENEMIES)`（儲存同桶下一個敵人 index）。
+- **雜湊函式**：
+  ```ts
+  const cx = Math.floor(x * INV_CELL_SIZE);
+  const cy = Math.floor(y * INV_CELL_SIZE);
+  const hash = ((cx * 73856093) ^ (cy * 19349663)) & 8191;
+  ```
+
+### 5.2 怪物軟性分離 (Soft Separation)
+- 為了效能與割草「怪海推擠感」，**不需要精確剛體碰撞**。
+- 每隻怪僅檢查自身所在 Cell 與相鄰 8 個 Cell（共 9 格），且最多取樣前 `K = 8` 隻鄰居計算斥力向量：
+  - 若 `distSq < (rA + rB)²`，施加推開位移 `push = (minDist - dist) * 0.35`。
+  - 確保 3,000 隻怪在螢幕內不會完全重疊成一團，同時 CPU 耗時壓在 `< 1.5ms/frame`。
+
+---
+
+## 6. 渲染管線 (PixiJS v8)
+
+### 6.1 圖層順序 (Scene Graph)
+```text
+Stage (Container)
+├── WorldGround (TilingSprite)       // 隨攝影機捲動之地面紋理
+├── ShadowLayer (ParticleContainer)  // 所有實體地面橢圓陰影 (1 Draw Call)
+├── PickupLayer (ParticleContainer)  // 經驗寶石與道具 (1 Draw Call)
+├── EntityLayer (ParticleContainer)  // 玩家 + 3,000 怪物 (經 Y-Bucket Sort, 1 Draw Call)
+├── ProjectileLayer (ParticleContainer) // 投射物與地面刀光/AOE (1 Draw Call)
+└── DamageTextLayer (Container)      // BitmapText Pool (受限於 MAX_TEXTS=512 避免文字過載)
+```
+> **總 Draw Call 目標**：全場景控制在 **6 ~ 10 Draw Calls** 以內。
+
+### 6.2 $O(N)$ Y-Bucket Counting Sort (解決 2.5D 遮擋)
+`ParticleContainer` 不自動做 Y-sort。在每幀渲染同步階段執行 Counting Sort：
+1. 僅對「攝影機視口內 + 緩衝區 (Padding 128px)」的實體進行渲染（Frustum Culling）。
+2. 將螢幕 `groundScreenY` 量化為 `NUM_BUCKETS = 256` 個水平條帶（每條帶約 4~5px 高度，人眼無法察覺同條帶內的 Z-fighting）。
+3. 兩次線性掃描（計數 -> 前綴和 -> 填入排序索引 `sortedIndices`），將排序後的 `Particle` 屬性寫入 `EntityLayer` buffer。
+4. **複雜度**：$O(N + 256)$，完全無 JS `Array.sort` 回呼開銷。
+
+### 6.3 受擊閃白實作
+- 在單張 Sprite Atlas 生成時，為每個角色幀旁邊自動烘焙一張「純白剪影幀」（或使用 `Particle.color` tint 配合高亮度底圖）。
+- 當 `flashTimer[i] > 0` 時，直接將該 `Particle` 的 `texture` 指向對應的純白幀（零 Shader 切換，維持 1 Draw Call）。
+
+---
+
+## 7. 核心玩法與 3–5 分鐘快節奏設計
+
+### 7.1 武器與超武系統 (6 + 6)
+- **武器類型涵蓋 2.5D 特性**：
+  1. **直擊投射物**（如飛刀/魔法彈）：直線貫穿，受朝向或最近敵人引導。
+  2. **拋物線爆破**（如聖水/炸彈）：利用 `Fake-Z` 拋出弧線，落地產生 XY 範圍傷害與**Z 軸擊飛 (`vz > 0`)**。
+  3. **環繞/軌道**（如旋轉書本/飛輪）：繞玩家旋轉，自帶擊退。
+  4. **近戰扇形/橫掃**（如大劍/鞭子）：高傷害大範圍，強擊退與明顯 2.5D 刀光。
+- **超武合成條件**：主武器 Lv.MAX (Lv.5) + 對應被動 Lv.1 以上 -> 下次升級或精英怪掉落寶箱直接進化。
+
+### 7.2 3–5 分鐘波次節奏 (`waves.ts`)
+| 時間區間 | 刷怪密度 (目標同屏) | 怪物組成與事件 |
+| :--- | :--- | :--- |
+| `0:00 – 1:00` | 30 → 150 | 基礎史萊姆/哥布林，快速讓玩家升至 Lv.4 拿到 2–3 把武器 |
+| `1:00 – 2:30` | 200 → 800 | 混入高移速衝鋒怪、高血量盾兵（高 `knockbackResist`） |
+| `2:30 – 3:00` | 800 → 1,500 | **小高潮**：第一隻精英怪 + 圍城圓環怪潮 (Ring Spawn) |
+| `3:00 – 4:30` | 1,500 → 2,800 | **割草巔峰**：大量脆皮群怪 + 精英小隊，測試超武清場與 3k 幀率 |
+| `4:30 – 5:00` | 1,000 + Boss | **終局 Boss 降臨**：Boss 具備跳躍砸地 (`Fake-Z`) 與召喚怪海技能 |
+
+---
+
+## 8. 開發里程碑 (Milestones)
+
+- **M1：核心骨架與 3k 怪效能壓測 (Graybox)** `[COMPLETED]`
+  - Vite + TS + PixiJS v8 初始化、Fixed Timestep Loop (`src/core/GameLoop.ts`)。
+  - `AtlasGenerator` (`src/render/AtlasGenerator.ts`) 產出幾何色塊 + 陰影 + 白幀。
+  - `EnemyPool` (`src/ecs/EnemyPool.ts`) + `SpatialHashGrid` (`src/spatial/SpatialHashGrid.ts`) + `BatchRenderer` (`src/render/BatchRenderer.ts`) (Y-Bucket Sort)。
+  - **驗收**：`tsc --noEmit && vite build` 通過；預設生成 1,500 隻、支援即時 `+500` / `+3000` 壓測與 Sim/Render 耗時監控。
+- **M2：玩家操控、Fake-Z 物理與首把武器** `[COMPLETED]`
+  - WASD/搖桿移動、攝影機平滑跟隨 + Tiling 地面、玩家受擊 i-frames 與閃爍回饋。
+  - 實作 `ProjectilePool` (`src/ecs/ProjectilePool.ts`)、`WeaponSystem` (`src/systems/WeaponSystem.ts`)、`CollisionSystem` (`src/systems/CollisionSystem.ts`)。
+  - 自動索敵扇形飛刀 + Fake-Z 拋物線爆破炸彈（AOE 擊飛 + 地面陰影縮放 + 爆破光環 VFX + 受擊閃白）。
+  - 實作 `DamageTextPool` (`src/ecs/DamageTextPool.ts`) 與 `DamageTextRenderer` (`src/render/DamageTextRenderer.ts`)。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M3：經驗系統、升級三選一與 HTML HUD** `[COMPLETED]`
+  - `PickupPool` (`src/ecs/PickupPool.ts`) 實作經驗寶石、磁鐵、回血肉塊與 `>= 3500` Gem Merging 防溢池合併。
+  - `PickupSystem` (`src/systems/PickupSystem.ts`) 實作掉落 Fake-Z 彈跳與磁吸收集。
+  - `GameState` (`src/core/GameState.ts`) 與 `UpgradeSystem` (`src/systems/UpgradeSystem.ts`) 實作等級曲線與動態 3 選 1 構築池。
+  - `HudOverlay` (`src/ui/HudOverlay.ts`)、`LevelUpModal` (`src/ui/LevelUpModal.ts`，支援滑鼠與 `1/2/3` 鍵快選) 與 `Game Over` 重來迴圈。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M4：6 武器 + 6 被動 + 超武合成 + 5 分鐘波次**
+  - 補齊 `weapons.ts`、`passives.ts`、`waves.ts` 資料表與對應行為邏輯。
+  - 實作 3 分鐘精英事件與 5 分鐘 Boss 戰。
+- **M5：打擊感調優與美術替換接口**
+  - Screen Shake、Hit-stop（極短微頓或音效觸發）、Web Audio API 簡易音效合成池（限制同時發聲數防爆音）。
+  - 替換 `AtlasGenerator` 為外部 JSON Sprite Sheet Loader。

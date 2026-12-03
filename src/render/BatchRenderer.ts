@@ -1,0 +1,406 @@
+import { Container, Particle, ParticleContainer, Texture, TilingSprite } from 'pixi.js';
+import { ENEMY_FLAG_FACING_LEFT, EnemyPool, MAX_ENEMIES } from '../ecs/EnemyPool.ts';
+import {
+  MAX_PICKUPS,
+  PICKUP_KIND_HEAL,
+  PICKUP_KIND_MAGNET,
+  PickupPool,
+} from '../ecs/PickupPool.ts';
+import {
+  MAX_PROJECTILES,
+  PROJ_KIND_BOMB,
+  PROJ_KIND_EXPLOSION_VFX,
+  ProjectilePool,
+} from '../ecs/ProjectilePool.ts';
+import { PERSPECTIVE_Y_SCALE, PlayerState } from '../systems/MovementSystem.ts';
+import { GameAtlas } from './AtlasGenerator.ts';
+
+const Y_BUCKETS = 256;
+const CULL_PADDING = 96;
+const MAX_VISIBLE_ENTITIES = MAX_ENEMIES + 1;
+
+/**
+ * Renders infinite ground tiling, ground shadows, Y-bucket-sorted 2.5D entities,
+ * and projectiles using PixiJS v8 ParticleContainers for minimal draw calls.
+ */
+export class BatchRenderer {
+  public readonly worldContainer = new Container();
+  private readonly ground: TilingSprite;
+  private readonly shadowLayer: ParticleContainer;
+  private readonly pickupLayer: ParticleContainer;
+  private readonly entityLayer: ParticleContainer;
+  private readonly projectileLayer: ParticleContainer;
+
+  private readonly shadowPool: Particle[] = [];
+  private readonly pickupPool: Particle[] = [];
+  private readonly entityPool: Particle[] = [];
+  private readonly projectilePool: Particle[] = [];
+
+  // O(N) Y-Bucket Counting Sort buffers (zero per-frame allocation)
+  private readonly bucketCounts = new Int32Array(Y_BUCKETS);
+  private readonly bucketOffsets = new Int32Array(Y_BUCKETS);
+  private readonly visibleIndices = new Int32Array(MAX_VISIBLE_ENTITIES);
+  private readonly visibleBuckets = new Int32Array(MAX_VISIBLE_ENTITIES);
+  private readonly sortedIndices = new Int32Array(MAX_VISIBLE_ENTITIES);
+
+  private readonly enemyTextures: [Texture, Texture][];
+  private viewW = 1280;
+  private viewH = 720;
+
+  constructor(private readonly atlas: GameAtlas) {
+    this.enemyTextures = [
+      atlas.enemies.normal,
+      atlas.enemies.fast,
+      atlas.enemies.tank,
+    ];
+
+    this.ground = new TilingSprite({
+      texture: atlas.groundTile,
+      width: this.viewW,
+      height: this.viewH,
+    });
+
+    this.shadowLayer = new ParticleContainer({
+      dynamicProperties: {
+        position: true,
+        scale: true,
+        rotation: false,
+        color: true,
+        uvs: false,
+      },
+    });
+
+    this.pickupLayer = new ParticleContainer({
+      dynamicProperties: {
+        position: true,
+        scale: true,
+        rotation: false,
+        color: true,
+        uvs: true,
+      },
+    });
+
+    this.entityLayer = new ParticleContainer({
+      dynamicProperties: {
+        position: true,
+        scale: true,
+        rotation: false,
+        color: true,
+        uvs: true,
+      },
+    });
+
+    this.projectileLayer = new ParticleContainer({
+      dynamicProperties: {
+        position: true,
+        scale: true,
+        rotation: true,
+        color: true,
+        uvs: true,
+      },
+    });
+
+    // Pre-allocate Particle pools
+    for (let i = 0; i < MAX_VISIBLE_ENTITIES; i++) {
+      const sp = new Particle({
+        texture: atlas.shadow,
+        anchorX: 0.5,
+        anchorY: 0.5,
+        scaleX: 0,
+        scaleY: 0,
+        alpha: 0,
+      });
+      this.shadowPool.push(sp);
+      this.shadowLayer.addParticle(sp);
+
+      const ep = new Particle({
+        texture: atlas.enemies.normal[0],
+        anchorX: 0.5,
+        anchorY: 0.92,
+        scaleX: 0,
+        scaleY: 0,
+        alpha: 0,
+      });
+      this.entityPool.push(ep);
+      this.entityLayer.addParticle(ep);
+    }
+
+    for (let i = 0; i < MAX_PICKUPS; i++) {
+      const kp = new Particle({
+        texture: atlas.pickups.gems[0],
+        anchorX: 0.5,
+        anchorY: 0.5,
+        scaleX: 0,
+        scaleY: 0,
+        alpha: 0,
+      });
+      this.pickupPool.push(kp);
+      this.pickupLayer.addParticle(kp);
+    }
+
+    for (let i = 0; i < MAX_PROJECTILES; i++) {
+      const pp = new Particle({
+        texture: atlas.projectiles.knife,
+        anchorX: 0.5,
+        anchorY: 0.5,
+        scaleX: 0,
+        scaleY: 0,
+        alpha: 0,
+      });
+      this.projectilePool.push(pp);
+      this.projectileLayer.addParticle(pp);
+    }
+
+    this.worldContainer.addChild(this.ground);
+    this.worldContainer.addChild(this.shadowLayer);
+    this.worldContainer.addChild(this.pickupLayer);
+    this.worldContainer.addChild(this.entityLayer);
+    this.worldContainer.addChild(this.projectileLayer);
+  }
+
+  resize(w: number, h: number): void {
+    this.viewW = w;
+    this.viewH = h;
+    this.ground.width = w;
+    this.ground.height = h;
+  }
+
+  render(
+    camX: number,
+    camY: number,
+    player: PlayerState,
+    enemies: EnemyPool,
+    projectiles: ProjectilePool,
+    pickups: PickupPool,
+    elapsed: number,
+  ): void {
+    const halfW = this.viewW * 0.5;
+    const halfH = this.viewH * 0.5;
+
+    // Scroll infinite ground tiling
+    this.ground.tilePosition.x = -camX + halfW;
+    this.ground.tilePosition.y = -camY * PERSPECTIVE_Y_SCALE + halfH;
+
+    // 1. Frustum Cull & Bucket Assignment
+    const minSx = -CULL_PADDING;
+    const maxSx = this.viewW + CULL_PADDING;
+    const minSy = -CULL_PADDING;
+    const maxSy = this.viewH + CULL_PADDING;
+    const totalH = maxSy - minSy;
+    const bucketScale = (Y_BUCKETS - 1) / totalH;
+
+    this.bucketCounts.fill(0);
+
+    let visibleCount = 0;
+    const eCount = enemies.count;
+    const ex = enemies.x;
+    const ey = enemies.y;
+
+    for (let i = 0; i < eCount; i++) {
+      const sx = ex[i] - camX + halfW;
+      if (sx < minSx || sx > maxSx) continue;
+      const sy = (ey[i] - camY) * PERSPECTIVE_Y_SCALE + halfH;
+      if (sy < minSy || sy > maxSy) continue;
+
+      let b = ((sy - minSy) * bucketScale) | 0;
+      if (b < 0) b = 0;
+      else if (b >= Y_BUCKETS) b = Y_BUCKETS - 1;
+
+      this.visibleIndices[visibleCount] = i;
+      this.visibleBuckets[visibleCount] = b;
+      this.bucketCounts[b]++;
+      visibleCount++;
+    }
+
+    // Add player as sentinel index -1
+    {
+      const psy = (player.y - camY) * PERSPECTIVE_Y_SCALE + halfH;
+      let pb = ((psy - minSy) * bucketScale) | 0;
+      if (pb < 0) pb = 0;
+      else if (pb >= Y_BUCKETS) pb = Y_BUCKETS - 1;
+
+      this.visibleIndices[visibleCount] = -1;
+      this.visibleBuckets[visibleCount] = pb;
+      this.bucketCounts[pb]++;
+      visibleCount++;
+    }
+
+    // 2. Prefix sum for O(N) counting sort
+    let offset = 0;
+    for (let b = 0; b < Y_BUCKETS; b++) {
+      this.bucketOffsets[b] = offset;
+      offset += this.bucketCounts[b];
+    }
+
+    for (let k = 0; k < visibleCount; k++) {
+      const b = this.visibleBuckets[k];
+      const dst = this.bucketOffsets[b]++;
+      this.sortedIndices[dst] = this.visibleIndices[k];
+    }
+
+    // 3. Write sorted entities + shadows into ParticlePools
+    const ez = enemies.z;
+    const eflags = enemies.flags;
+    const etype = enemies.typeId;
+    const eanim = enemies.animTime;
+    const eflash = enemies.flashTimer;
+
+    for (let k = 0; k < visibleCount; k++) {
+      const idx = this.sortedIndices[k];
+      const sp = this.shadowPool[k];
+      const ep = this.entityPool[k];
+
+      if (idx === -1) {
+        // Player
+        const sx = player.x - camX + halfW;
+        const gsy = (player.y - camY) * PERSPECTIVE_Y_SCALE + halfH;
+        const z = player.z;
+
+        sp.x = sx;
+        sp.y = gsy;
+        const sScale = Math.max(0.35, 1.0 - z * 0.004);
+        sp.scaleX = sScale;
+        sp.scaleY = sScale;
+        sp.alpha = Math.max(0.15, 0.55 - z * 0.003);
+
+        ep.x = sx;
+        ep.y = gsy - z;
+        ep.scaleX = player.facingLeft ? -1 : 1;
+        ep.scaleY = 1;
+        ep.alpha =
+          player.invulnTimer > 0 ? (((elapsed * 24) | 0) & 1 ? 0.35 : 0.95) : 1;
+        const frame = ((elapsed * 6) | 0) & 1;
+        ep.texture = this.atlas.player[frame];
+      } else {
+        // Enemy
+        const sx = ex[idx] - camX + halfW;
+        const gsy = (ey[idx] - camY) * PERSPECTIVE_Y_SCALE + halfH;
+        const z = ez[idx];
+
+        sp.x = sx;
+        sp.y = gsy;
+        const sScale = Math.max(0.35, 1.0 - z * 0.004);
+        sp.scaleX = sScale;
+        sp.scaleY = sScale;
+        sp.alpha = Math.max(0.15, 0.55 - z * 0.003);
+
+        ep.x = sx;
+        ep.y = gsy - z;
+        const facingLeft = (eflags[idx] & ENEMY_FLAG_FACING_LEFT) !== 0;
+        ep.scaleX = facingLeft ? -1 : 1;
+        ep.scaleY = 1;
+        ep.alpha = 1;
+
+        if (eflash[idx] > 0) {
+          ep.texture = this.atlas.enemies.flash;
+        } else {
+          const texPair = this.enemyTextures[etype[idx]] ?? this.enemyTextures[0];
+          const frame = (eanim[idx] | 0) & 1;
+          ep.texture = texPair[frame];
+        }
+      }
+    }
+
+    // Hide unused entity/shadow slots
+    for (let k = visibleCount; k < MAX_VISIBLE_ENTITIES; k++) {
+      const sp = this.shadowPool[k];
+      if (sp.alpha === 0) break; // Earlier frames already zeroed the tail
+      sp.alpha = 0;
+      sp.scaleX = 0;
+      sp.scaleY = 0;
+
+      const ep = this.entityPool[k];
+      ep.alpha = 0;
+      ep.scaleX = 0;
+      ep.scaleY = 0;
+    }
+
+    // 4. Render pickups (gems, magnets, heal drops)
+    const kCount = pickups.count;
+    let kOut = 0;
+    for (let i = 0; i < kCount; i++) {
+      const sx = pickups.x[i] - camX + halfW;
+      if (sx < minSx || sx > maxSx) continue;
+      const gsy = (pickups.y[i] - camY) * PERSPECTIVE_Y_SCALE + halfH;
+      if (gsy < minSy || gsy > maxSy) continue;
+
+      const kp = this.pickupPool[kOut++];
+      kp.x = sx;
+      kp.y = gsy - pickups.z[i];
+      kp.alpha = 1;
+
+      const kind = pickups.kind[i];
+      if (kind === PICKUP_KIND_MAGNET) {
+        kp.texture = this.atlas.pickups.magnet;
+        kp.scaleX = 1.15;
+        kp.scaleY = 1.15;
+      } else if (kind === PICKUP_KIND_HEAL) {
+        kp.texture = this.atlas.pickups.heal;
+        kp.scaleX = 1.15;
+        kp.scaleY = 1.15;
+      } else {
+        kp.texture = this.atlas.pickups.gems[pickups.tier[i]] ?? this.atlas.pickups.gems[0];
+        kp.scaleX = 1;
+        kp.scaleY = 1;
+      }
+    }
+
+    for (let k = kOut; k < MAX_PICKUPS; k++) {
+      const kp = this.pickupPool[k];
+      if (kp.alpha === 0) break;
+      kp.alpha = 0;
+      kp.scaleX = 0;
+      kp.scaleY = 0;
+    }
+
+    // 5. Render projectiles & transient combat VFX
+    const pCount = projectiles.count;
+    let pOut = 0;
+    for (let i = 0; i < pCount; i++) {
+      const sx = projectiles.x[i] - camX + halfW;
+      if (sx < minSx || sx > maxSx) continue;
+      const gsy = (projectiles.y[i] - camY) * PERSPECTIVE_Y_SCALE + halfH;
+      if (gsy < minSy || gsy > maxSy) continue;
+
+      const pp = this.projectilePool[pOut++];
+      const kind = projectiles.kind[i];
+      pp.x = sx;
+      pp.y = gsy - projectiles.z[i];
+      pp.rotation = projectiles.rotation[i];
+
+      if (kind === PROJ_KIND_EXPLOSION_VFX) {
+        const progress = 1 - projectiles.ttl[i] / projectiles.maxTtl[i];
+        const targetDiameter = projectiles.radius[i] * 2;
+        const baseSize = 64;
+        const scale = (targetDiameter / baseSize) * (0.45 + progress * 0.65);
+        pp.texture = this.atlas.projectiles.explosion;
+        pp.scaleX = scale;
+        pp.scaleY = scale * PERSPECTIVE_Y_SCALE;
+        pp.alpha = Math.max(0, 1 - progress);
+      } else if (kind === PROJ_KIND_BOMB) {
+        pp.texture = this.atlas.projectiles.bomb;
+        pp.scaleX = 1.1;
+        pp.scaleY = 1.1;
+        pp.alpha = 1;
+      } else {
+        pp.texture = this.atlas.projectiles.knife;
+        pp.scaleX = 1.15;
+        pp.scaleY = 1.15;
+        pp.alpha = 1;
+      }
+    }
+
+    for (let k = pOut; k < MAX_PROJECTILES; k++) {
+      const pp = this.projectilePool[k];
+      if (pp.alpha === 0) break;
+      pp.alpha = 0;
+      pp.scaleX = 0;
+      pp.scaleY = 0;
+    }
+
+    this.shadowLayer.update();
+    this.pickupLayer.update();
+    this.entityLayer.update();
+    this.projectileLayer.update();
+  }
+}

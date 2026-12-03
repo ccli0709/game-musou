@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>2.5D Musou - Web Survivors</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #111418;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color: #e6edf3;
+      }
+      #app {
+        position: fixed;
+        inset: 0;
+      }
+
+      /* Top XP Bar */
+      #xp-bar-wrap {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 10px;
+        background: rgba(0, 0, 0, 0.75);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        z-index: 20;
+      }
+      #xp-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #0284c7, #38bdf8, #7dd3fc);
+        transition: width 0.1s linear;
+      }
+
+      /* Top Center Timer + Level */
+      #top-center {
+        position: fixed;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        z-index: 20;
+        pointer-events: none;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      }
+      #stat-timer {
+        font-size: 26px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 1px;
+      }
+      #stat-level {
+        font-size: 13px;
+        font-weight: 700;
+        color: #7dd3fc;
+      }
+
+      /* Top Left Debug + HP */
+      #hud {
+        position: fixed;
+        top: 20px;
+        left: 12px;
+        padding: 10px 14px;
+        background: rgba(13, 17, 23, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.55;
+        z-index: 20;
+        backdrop-filter: blur(4px);
+      }
+      #hud .row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      #hp-bar-wrap {
+        margin-top: 6px;
+        width: 220px;
+        height: 10px;
+        background: #27272a;
+        border-radius: 99px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+      }
+      #hp-bar-fill {
+        height: 100%;
+        width: 100%;
+        background: linear-gradient(90deg, #dc2626, #ef4444);
+        transition: width 0.1s linear;
+      }
+      #hud button {
+        margin-top: 6px;
+        margin-right: 6px;
+        padding: 3px 9px;
+        background: #238636;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        font: inherit;
+        cursor: pointer;
+      }
+      #hud button.secondary {
+        background: #30363d;
+      }
+
+      /* Modal Overlay */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(9, 12, 16, 0.78);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+      }
+      .modal-backdrop.open {
+        display: flex;
+      }
+      .modal-panel {
+        width: min(760px, 92vw);
+        background: #161b22;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      }
+      .modal-title {
+        font-size: 22px;
+        font-weight: 800;
+        text-align: center;
+        margin-bottom: 6px;
+        color: #fef08a;
+      }
+      .modal-sub {
+        font-size: 13px;
+        text-align: center;
+        color: #8b949e;
+        margin-bottom: 18px;
+      }
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+      }
+      .upgrade-card {
+        background: #0d1117;
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        border-radius: 10px;
+        padding: 16px;
+        text-align: left;
+        color: inherit;
+        cursor: pointer;
+        transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .upgrade-card:hover {
+        transform: translateY(-3px);
+        border-color: #38bdf8;
+        background: #141c27;
+      }
+      .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .card-badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 99px;
+        background: rgba(56, 189, 248, 0.15);
+        color: #7dd3fc;
+      }
+      .card-badge.passive {
+        background: rgba(74, 222, 128, 0.15);
+        color: #86efac;
+      }
+      .card-name {
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .card-desc {
+        font-size: 13px;
+        color: #9ca3af;
+        line-height: 1.45;
+      }
+      .card-key {
+        margin-top: auto;
+        font-size: 11px;
+        color: #6b7280;
+      }
+      .btn-primary {
+        margin-top: 18px;
+        padding: 10px 24px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .btn-primary:hover {
+        background: #1d4ed8;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div id="xp-bar-wrap"><div id="xp-bar-fill"></div></div>
+
+    <div id="top-center">
+      <div id="stat-timer">00:00</div>
+      <div id="stat-level">LV. 1</div>
+    </div>
+
+    <div id="hud">
+      <div class="row">
+        <span>FPS: <strong id="stat-fps">--</strong></span>
+        <span>Enemies: <strong id="stat-enemies">0</strong></span>
+        <span>Kills: <strong id="stat-kills">0</strong></span>
+      </div>
+      <div class="row">
+        <span>HP: <strong id="stat-hp">100/100</strong></span>
+        <span>Sim: <strong id="stat-sim">0.00</strong>ms</span>
+        <span>Render: <strong id="stat-render">0.00</strong>ms</span>
+      </div>
+      <div id="hp-bar-wrap"><div id="hp-bar-fill"></div></div>
+      <div>
+        <button id="btn-spawn-500">+500</button>
+        <button id="btn-spawn-3000">+3000</button>
+        <button id="btn-clear" class="secondary">Clear</button>
+      </div>
+    </div>
+
+    <div id="levelup-modal" class="modal-backdrop">
+      <div class="modal-panel">
+        <div class="modal-title">LEVEL UP!</div>
+        <div class="modal-sub">選擇一項強化（點擊卡片或按鍵盤 1 / 2 / 3）</div>
+        <div id="levelup-cards" class="card-grid"></div>
+      </div>
+    </div>
+
+    <div id="gameover-modal" class="modal-backdrop">
+      <div class="modal-panel" style="text-align: center; width: min(420px, 90vw)">
+        <div class="modal-title" style="color: #f87171">戰敗結算</div>
+        <div id="gameover-stats" class="modal-sub" style="margin-top: 12px; font-size: 15px; color: #e6edf3"></div>
+        <button id="btn-restart" class="btn-primary">重新開始</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
