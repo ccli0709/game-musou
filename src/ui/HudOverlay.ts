@@ -1,5 +1,8 @@
 import { PlayerBuild } from '../core/GameState.ts';
+import { PASSIVE_DEFS, PASSIVE_IDS } from '../data/passives.ts';
+import { WEAPON_DEFS, WEAPON_IDS } from '../data/weapons.ts';
 import { PlayerState } from '../systems/MovementSystem.ts';
+import { BossHudInfo } from '../systems/WaveSpawner.ts';
 
 export class HudOverlay {
   private readonly fpsEl = document.getElementById('stat-fps')!;
@@ -12,8 +15,16 @@ export class HudOverlay {
   private readonly timerEl = document.getElementById('stat-timer')!;
   private readonly simEl = document.getElementById('stat-sim')!;
   private readonly renderEl = document.getElementById('stat-render')!;
+  private readonly buildBarEl = document.getElementById('build-bar')!;
+  private readonly bossWrapEl = document.getElementById('boss-bar-wrap')!;
+  private readonly bossFillEl = document.getElementById('boss-bar-fill')!;
 
-  updateFast(player: PlayerState, build: PlayerBuild, elapsedSec: number): void {
+  updateFast(
+    player: PlayerState,
+    build: PlayerBuild,
+    elapsedSec: number,
+    bossInfo: BossHudInfo,
+  ): void {
     const hpPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
     this.hpFillEl.style.width = `${hpPct.toFixed(1)}%`;
     this.hpEl.textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
@@ -27,6 +38,35 @@ export class HudOverlay {
     const min = String(Math.floor(totalSec / 60)).padStart(2, '0');
     const sec = String(totalSec % 60).padStart(2, '0');
     this.timerEl.textContent = `${min}:${sec}`;
+
+    if (bossInfo.active && bossInfo.maxHp > 0) {
+      this.bossWrapEl.classList.add('open');
+      const bPct = Math.max(0, Math.min(100, (bossInfo.hp / bossInfo.maxHp) * 100));
+      this.bossFillEl.style.width = `${bPct.toFixed(1)}%`;
+    } else {
+      this.bossWrapEl.classList.remove('open');
+    }
+  }
+
+  updateBuildSummary(build: PlayerBuild): void {
+    const chips: string[] = [];
+    for (const wId of WEAPON_IDS) {
+      const lv = build.weapons[wId];
+      if (lv <= 0) continue;
+      const def = WEAPON_DEFS[wId];
+      if (lv >= 6) {
+        chips.push(`<span class="build-chip evo">★${def.evoName}</span>`);
+      } else {
+        chips.push(`<span class="build-chip">${def.shortName} ${lv}</span>`);
+      }
+    }
+    for (const pId of PASSIVE_IDS) {
+      const lv = build.passives[pId];
+      if (lv <= 0) continue;
+      const def = PASSIVE_DEFS[pId];
+      chips.push(`<span class="build-chip passive">${def.shortName} ${lv}</span>`);
+    }
+    this.buildBarEl.innerHTML = chips.join('');
   }
 
   updatePerf(fps: number, enemyCount: number, simMs: number, renderMs: number): void {

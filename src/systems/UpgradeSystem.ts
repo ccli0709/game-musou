@@ -1,10 +1,12 @@
 import { PlayerBuild } from '../core/GameState.ts';
 import { PRNG } from '../core/PRNG.ts';
+import { PASSIVE_DEFS, PASSIVE_IDS } from '../data/passives.ts';
+import { WEAPON_DEFS, WEAPON_IDS } from '../data/weapons.ts';
 import { PlayerState } from './MovementSystem.ts';
 
 export interface UpgradeChoice {
   id: string;
-  category: 'WEAPON' | 'PASSIVE' | 'BONUS';
+  category: 'WEAPON' | 'PASSIVE' | 'EVOLUTION' | 'BONUS';
   title: string;
   levelLabel: string;
   description: string;
@@ -12,147 +14,98 @@ export interface UpgradeChoice {
 }
 
 export function calcNextLevelXp(level: number): number {
-  return Math.round(50 + (level - 1) * 35 + Math.pow(level - 1, 1.35) * 12);
+  return Math.round(45 + (level - 1) * 32 + Math.pow(level - 1, 1.32) * 10);
 }
 
 /**
- * Generates up to 3 available upgrade choices from the player's current build.
+ * Generates up to 3 upgrade choices supporting 6 weapons, 6 passives, and Evolutions.
  */
 export function rollUpgradeChoices(build: PlayerBuild, prng: PRNG): UpgradeChoice[] {
-  const pool: UpgradeChoice[] = [];
+  const evoPool: UpgradeChoice[] = [];
+  const normalPool: UpgradeChoice[] = [];
 
-  if (build.weapons.knife < 5) {
-    const nextLv = build.weapons.knife + 1;
-    pool.push({
-      id: 'w_knife',
-      category: 'WEAPON',
-      title: '扇形飛刀',
-      levelLabel: `Lv.${nextLv}`,
-      description: nextLv % 2 === 0 ? '投射物數量 +2，傷害 +20%' : '射速提升 18%，穿透 +1',
-      apply: (b) => {
-        b.weapons.knife = nextLv;
-      },
-    });
+  for (const wId of WEAPON_IDS) {
+    const def = WEAPON_DEFS[wId];
+    const lv = build.weapons[wId];
+    if (lv === 5 && build.passives[def.evoTriggerPassive] >= 1) {
+      evoPool.push({
+        id: `evo_${wId}`,
+        category: 'EVOLUTION',
+        title: def.evoName,
+        levelLabel: 'EVO ★',
+        description: def.evoDesc,
+        apply: (b) => {
+          b.weapons[wId] = 6;
+        },
+      });
+    } else if (lv < 5) {
+      const nextLv = lv + 1;
+      normalPool.push({
+        id: `w_${wId}`,
+        category: 'WEAPON',
+        title: def.name,
+        levelLabel: nextLv === 1 ? 'NEW!' : `Lv.${nextLv}`,
+        description: nextLv === 1 ? def.unlockDesc : def.levelDescs[nextLv - 1],
+        apply: (b) => {
+          b.weapons[wId] = nextLv;
+        },
+      });
+    }
   }
 
-  if (build.weapons.bomb < 5) {
-    const nextLv = build.weapons.bomb + 1;
-    pool.push({
-      id: 'w_bomb',
-      category: 'WEAPON',
-      title: '震盪爆彈',
-      levelLabel: nextLv === 1 ? 'NEW!' : `Lv.${nextLv}`,
-      description:
-        nextLv === 1
-          ? '解鎖拋物線炸彈：落地範圍傷害與 2.5D 擊飛'
-          : '爆破半徑 +18%，傷害 +25%，冷卻縮短',
-      apply: (b) => {
-        b.weapons.bomb = nextLv;
-      },
-    });
+  for (const pId of PASSIVE_IDS) {
+    const def = PASSIVE_DEFS[pId];
+    const lv = build.passives[pId];
+    if (lv < 5) {
+      const nextLv = lv + 1;
+      normalPool.push({
+        id: `p_${pId}`,
+        category: 'PASSIVE',
+        title: def.name,
+        levelLabel: `Lv.${nextLv}`,
+        description: def.desc,
+        apply: (b, p) => {
+          b.passives[pId] = nextLv;
+          if (pId === 'might') b.damageMult = 1 + nextLv * 0.18;
+          else if (pId === 'haste') b.cooldownMult = Math.max(0.42, 1 - nextLv * 0.1);
+          else if (pId === 'area') b.areaMult = 1 + nextLv * 0.15;
+          else if (pId === 'magnet') b.pickupRadius = Math.round(105 * (1 + nextLv * 0.35));
+          else if (pId === 'swift') {
+            b.moveSpeedMult = 1 + nextLv * 0.12;
+            p.speed = 240 * b.moveSpeedMult;
+          } else if (pId === 'vitality') {
+            p.maxHp += 25;
+            p.hp = Math.min(p.maxHp, p.hp + 30);
+          }
+        },
+      });
+    }
   }
 
-  if (build.passives.might < 5) {
-    const nextLv = build.passives.might + 1;
-    pool.push({
-      id: 'p_might',
-      category: 'PASSIVE',
-      title: '狂戰之力',
-      levelLabel: `Lv.${nextLv}`,
-      description: '全武器傷害 +18%',
-      apply: (b) => {
-        b.passives.might = nextLv;
-        b.damageMult = 1 + nextLv * 0.18;
-      },
-    });
+  // Shuffle normalPool
+  for (let i = 0; i < normalPool.length; i++) {
+    const j = i + Math.floor(prng.next() * (normalPool.length - i));
+    const tmp = normalPool[i];
+    normalPool[i] = normalPool[j];
+    normalPool[j] = tmp;
   }
 
-  if (build.passives.haste < 5) {
-    const nextLv = build.passives.haste + 1;
-    pool.push({
-      id: 'p_haste',
-      category: 'PASSIVE',
-      title: '疾風冷卻',
-      levelLabel: `Lv.${nextLv}`,
-      description: '全武器攻擊冷卻縮短 10%',
-      apply: (b) => {
-        b.passives.haste = nextLv;
-        b.cooldownMult = Math.max(0.45, 1 - nextLv * 0.1);
-      },
-    });
-  }
-
-  if (build.passives.magnet < 5) {
-    const nextLv = build.passives.magnet + 1;
-    pool.push({
-      id: 'p_magnet',
-      category: 'PASSIVE',
-      title: '聚魂磁石',
-      levelLabel: `Lv.${nextLv}`,
-      description: '經驗吸取半徑 +35%',
-      apply: (b) => {
-        b.passives.magnet = nextLv;
-        b.pickupRadius = Math.round(100 * (1 + nextLv * 0.35));
-      },
-    });
-  }
-
-  if (build.passives.swift < 5) {
-    const nextLv = build.passives.swift + 1;
-    pool.push({
-      id: 'p_swift',
-      category: 'PASSIVE',
-      title: '神行靴',
-      levelLabel: `Lv.${nextLv}`,
-      description: '移動速度 +12%',
-      apply: (b, p) => {
-        b.passives.swift = nextLv;
-        b.moveSpeedMult = 1 + nextLv * 0.12;
-        p.speed = 240 * b.moveSpeedMult;
-      },
-    });
-  }
-
-  if (build.passives.vitality < 5) {
-    const nextLv = build.passives.vitality + 1;
-    pool.push({
-      id: 'p_vitality',
-      category: 'PASSIVE',
-      title: '生機護符',
-      levelLabel: `Lv.${nextLv}`,
-      description: '最大生命 +25 並立即回復 30 HP',
-      apply: (b, p) => {
-        b.passives.vitality = nextLv;
-        p.maxHp += 25;
-        p.hp = Math.min(p.maxHp, p.hp + 30);
-      },
-    });
-  }
-
-  // Fisher-Yates partial shuffle up to 3
-  const count = Math.min(3, pool.length);
-  for (let i = 0; i < count; i++) {
-    const j = i + Math.floor(prng.next() * (pool.length - i));
-    const tmp = pool[i];
-    pool[i] = pool[j];
-    pool[j] = tmp;
-  }
-
-  if (count === 0) {
+  const combined = [...evoPool, ...normalPool];
+  if (combined.length === 0) {
     return [
       {
         id: 'bonus_heal',
         category: 'BONUS',
         title: '戰場補給',
         levelLabel: 'MAX',
-        description: '回復 40 HP 並提升 5% 傷害',
+        description: '回復 45 HP 並提升 6% 全傷害',
         apply: (b, p) => {
-          b.damageMult += 0.05;
-          p.hp = Math.min(p.maxHp, p.hp + 40);
+          b.damageMult += 0.06;
+          p.hp = Math.min(p.maxHp, p.hp + 45);
         },
       },
     ];
   }
 
-  return pool.slice(0, count);
+  return combined.slice(0, 3);
 }

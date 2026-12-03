@@ -1,5 +1,11 @@
 import { Container, Particle, ParticleContainer, Texture, TilingSprite } from 'pixi.js';
-import { ENEMY_FLAG_FACING_LEFT, EnemyPool, MAX_ENEMIES } from '../ecs/EnemyPool.ts';
+import {
+  ENEMY_FLAG_BOSS,
+  ENEMY_FLAG_ELITE,
+  ENEMY_FLAG_FACING_LEFT,
+  EnemyPool,
+  MAX_ENEMIES,
+} from '../ecs/EnemyPool.ts';
 import {
   MAX_PICKUPS,
   PICKUP_KIND_HEAL,
@@ -9,7 +15,11 @@ import {
 import {
   MAX_PROJECTILES,
   PROJ_KIND_BOMB,
+  PROJ_KIND_BOOMERANG,
   PROJ_KIND_EXPLOSION_VFX,
+  PROJ_KIND_LIGHTNING_VFX,
+  PROJ_KIND_ORBIT,
+  PROJ_KIND_SLASH,
   ProjectilePool,
 } from '../ecs/ProjectilePool.ts';
 import { PERSPECTIVE_Y_SCALE, PlayerState } from '../systems/MovementSystem.ts';
@@ -52,6 +62,7 @@ export class BatchRenderer {
       atlas.enemies.normal,
       atlas.enemies.fast,
       atlas.enemies.tank,
+      atlas.enemies.boss,
     ];
 
     this.ground = new TilingSprite({
@@ -276,20 +287,25 @@ export class BatchRenderer {
         const sx = ex[idx] - camX + halfW;
         const gsy = (ey[idx] - camY) * PERSPECTIVE_Y_SCALE + halfH;
         const z = ez[idx];
+        const flags = eflags[idx];
+        const isBoss = (flags & ENEMY_FLAG_BOSS) !== 0;
+        const isElite = (flags & ENEMY_FLAG_ELITE) !== 0;
+        const sizeMult = isBoss ? 2.1 : isElite ? 1.45 : 1.0;
 
         sp.x = sx;
         sp.y = gsy;
-        const sScale = Math.max(0.35, 1.0 - z * 0.004);
+        const sScale = Math.max(0.35, 1.0 - z * 0.004) * sizeMult;
         sp.scaleX = sScale;
         sp.scaleY = sScale;
         sp.alpha = Math.max(0.15, 0.55 - z * 0.003);
 
         ep.x = sx;
         ep.y = gsy - z;
-        const facingLeft = (eflags[idx] & ENEMY_FLAG_FACING_LEFT) !== 0;
-        ep.scaleX = facingLeft ? -1 : 1;
-        ep.scaleY = 1;
+        const facingLeft = (flags & ENEMY_FLAG_FACING_LEFT) !== 0;
+        ep.scaleX = (facingLeft ? -1 : 1) * sizeMult;
+        ep.scaleY = sizeMult;
         ep.alpha = 1;
+        ep.tint = isElite && eflash[idx] <= 0 ? 0xfef08a : 0xffffff;
 
         if (eflash[idx] > 0) {
           ep.texture = this.atlas.enemies.flash;
@@ -377,6 +393,32 @@ export class BatchRenderer {
         pp.scaleX = scale;
         pp.scaleY = scale * PERSPECTIVE_Y_SCALE;
         pp.alpha = Math.max(0, 1 - progress);
+      } else if (kind === PROJ_KIND_LIGHTNING_VFX) {
+        const progress = 1 - projectiles.ttl[i] / projectiles.maxTtl[i];
+        pp.texture = this.atlas.projectiles.lightning;
+        pp.y = gsy - 28;
+        pp.scaleX = 1.4;
+        pp.scaleY = 1.6;
+        pp.alpha = Math.max(0, 1 - progress);
+      } else if (kind === PROJ_KIND_SLASH) {
+        const progress = 1 - projectiles.ttl[i] / projectiles.maxTtl[i];
+        const scale = projectiles.radius[i] / 28;
+        pp.texture = this.atlas.projectiles.slash;
+        pp.scaleX = scale;
+        pp.scaleY = scale * 0.85;
+        pp.alpha = Math.max(0, 1 - progress);
+      } else if (kind === PROJ_KIND_ORBIT) {
+        const scale = projectiles.radius[i] / 14;
+        pp.texture = this.atlas.projectiles.orbit;
+        pp.scaleX = scale;
+        pp.scaleY = scale;
+        pp.alpha = 1;
+      } else if (kind === PROJ_KIND_BOOMERANG) {
+        const scale = projectiles.radius[i] / 14;
+        pp.texture = this.atlas.projectiles.boomerang;
+        pp.scaleX = scale;
+        pp.scaleY = scale;
+        pp.alpha = 1;
       } else if (kind === PROJ_KIND_BOMB) {
         pp.texture = this.atlas.projectiles.bomb;
         pp.scaleX = 1.1;

@@ -3,6 +3,10 @@ export const MAX_PROJECTILES = 2048;
 export const PROJ_KIND_KNIFE = 0;
 export const PROJ_KIND_BOMB = 1;
 export const PROJ_KIND_EXPLOSION_VFX = 2;
+export const PROJ_KIND_ORBIT = 3;
+export const PROJ_KIND_SLASH = 4;
+export const PROJ_KIND_LIGHTNING_VFX = 5;
+export const PROJ_KIND_BOOMERANG = 6;
 
 export interface ProjectileSpawnParams {
   kind: number;
@@ -18,6 +22,8 @@ export interface ProjectileSpawnParams {
   ttl: number;
   pierce: number;
   rotation?: number;
+  hitCooldown?: number;
+  lifesteal?: number;
 }
 
 /**
@@ -41,6 +47,8 @@ export class ProjectilePool {
   public readonly ttl = new Float32Array(MAX_PROJECTILES);
   public readonly maxTtl = new Float32Array(MAX_PROJECTILES);
   public readonly rotation = new Float32Array(MAX_PROJECTILES);
+  public readonly hitCooldown = new Float32Array(MAX_PROJECTILES);
+  public readonly lifesteal = new Float32Array(MAX_PROJECTILES);
   public readonly pierce = new Int16Array(MAX_PROJECTILES);
   public readonly lastHit = new Int32Array(MAX_PROJECTILES);
 
@@ -63,6 +71,8 @@ export class ProjectilePool {
     this.ttl[i] = p.ttl;
     this.maxTtl[i] = p.ttl;
     this.rotation[i] = p.rotation ?? 0;
+    this.hitCooldown[i] = p.hitCooldown ?? 0;
+    this.lifesteal[i] = p.lifesteal ?? 0;
     this.pierce[i] = p.pierce;
     this.lastHit[i] = -1;
 
@@ -88,6 +98,8 @@ export class ProjectilePool {
     this.ttl[i] = this.ttl[last];
     this.maxTtl[i] = this.maxTtl[last];
     this.rotation[i] = this.rotation[last];
+    this.hitCooldown[i] = this.hitCooldown[last];
+    this.lifesteal[i] = this.lifesteal[last];
     this.pierce[i] = this.pierce[last];
     this.lastHit[i] = this.lastHit[last];
   }

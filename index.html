@@ -191,6 +191,69 @@
         background: rgba(74, 222, 128, 0.15);
         color: #86efac;
       }
+      .card-badge.evo {
+        background: rgba(250, 204, 21, 0.22);
+        color: #fde047;
+      }
+      .upgrade-card.evo-card {
+        border-color: rgba(250, 204, 21, 0.65);
+        background: linear-gradient(180deg, #1b1708 0%, #0d1117 100%);
+      }
+      #build-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 6px;
+        max-width: 240px;
+      }
+      .build-chip {
+        font-size: 11px;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: rgba(56, 189, 248, 0.15);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+      }
+      .build-chip.evo {
+        background: rgba(250, 204, 21, 0.2);
+        border-color: #facc15;
+        color: #fef08a;
+      }
+      .build-chip.passive {
+        background: rgba(74, 222, 128, 0.12);
+        border-color: rgba(74, 222, 128, 0.3);
+      }
+      #boss-bar-wrap {
+        position: fixed;
+        top: 66px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(440px, 80vw);
+        display: none;
+        z-index: 25;
+        text-align: center;
+      }
+      #boss-bar-wrap.open {
+        display: block;
+      }
+      #boss-bar-label {
+        font-size: 12px;
+        font-weight: 800;
+        color: #fca5a5;
+        margin-bottom: 3px;
+        text-shadow: 0 1px 4px #000;
+      }
+      #boss-bar-track {
+        height: 12px;
+        background: rgba(0, 0, 0, 0.75);
+        border: 1px solid rgba(248, 113, 113, 0.5);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      #boss-bar-fill {
+        height: 100%;
+        width: 100%;
+        background: linear-gradient(90deg, #b91c1c, #ef4444);
+      }
       .card-name {
         font-size: 17px;
         font-weight: 700;
@@ -231,6 +294,11 @@
       <div id="stat-level">LV. 1</div>
     </div>
 
+    <div id="boss-bar-wrap">
+      <div id="boss-bar-label">深淵領主 BOSS</div>
+      <div id="boss-bar-track"><div id="boss-bar-fill"></div></div>
+    </div>
+
     <div id="hud">
       <div class="row">
         <span>FPS: <strong id="stat-fps">--</strong></span>
@@ -243,10 +311,13 @@
         <span>Render: <strong id="stat-render">0.00</strong>ms</span>
       </div>
       <div id="hp-bar-wrap"><div id="hp-bar-fill"></div></div>
+      <div id="build-bar"></div>
       <div>
         <button id="btn-spawn-500">+500</button>
         <button id="btn-spawn-3000">+3000</button>
+        <button id="btn-skip-boss" class="secondary">Boss (4:30)</button>
         <button id="btn-clear" class="secondary">Clear</button>
+        <button id="btn-mute" class="secondary">SFX: ON</button>
       </div>
     </div>
 
@@ -260,7 +331,7 @@
 
     <div id="gameover-modal" class="modal-backdrop">
       <div class="modal-panel" style="text-align: center; width: min(420px, 90vw)">
-        <div class="modal-title" style="color: #f87171">戰敗結算</div>
+        <div id="end-title" class="modal-title" style="color: #f87171">戰敗結算</div>
         <div id="gameover-stats" class="modal-sub" style="margin-top: 12px; font-size: 15px; color: #e6edf3"></div>
         <button id="btn-restart" class="btn-primary">重新開始</button>
       </div>

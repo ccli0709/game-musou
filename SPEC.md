@@ -1,6 +1,6 @@
 # Web 2.5D 割草遊戲 — 技術開發規格書 (SPEC)
 
-> **Status**: `LOCKED (Ready for M1 Implementation)` | **Last Updated**: 2026-12-02  
+> **Status**: `COMPLETED (M1–M5 Implemented)` | **Last Updated**: 2026-12-04  
 > **Target**: Web 2.5D Survivors-like 割草遊戲（支援 1,500–3,000 實體同屏 @ 60 FPS）
 
 ---
@@ -234,9 +234,20 @@ Stage (Container)
   - `GameState` (`src/core/GameState.ts`) 與 `UpgradeSystem` (`src/systems/UpgradeSystem.ts`) 實作等級曲線與動態 3 選 1 構築池。
   - `HudOverlay` (`src/ui/HudOverlay.ts`)、`LevelUpModal` (`src/ui/LevelUpModal.ts`，支援滑鼠與 `1/2/3` 鍵快選) 與 `Game Over` 重來迴圈。
   - **驗收**：`tsc --noEmit && vite build` 通過。
-- **M4：6 武器 + 6 被動 + 超武合成 + 5 分鐘波次**
-  - 補齊 `weapons.ts`、`passives.ts`、`waves.ts` 資料表與對應行為邏輯。
-  - 實作 3 分鐘精英事件與 5 分鐘 Boss 戰。
-- **M5：打擊感調優與美術替換接口**
-  - Screen Shake、Hit-stop（極短微頓或音效觸發）、Web Audio API 簡易音效合成池（限制同時發聲數防爆音）。
-  - 替換 `AtlasGenerator` 為外部 JSON Sprite Sheet Loader。
+- **M4：6 武器 + 6 被動 + 超武合成 + 5 分鐘波次** `[COMPLETED]`
+  - 資料驅動表：[weapons.ts](file:///d:/Repositories/game-musou/src/data/weapons.ts)、[passives.ts](file:///d:/Repositories/game-musou/src/data/passives.ts)、[waves.ts](file:///d:/Repositories/game-musou/src/data/waves.ts)。
+  - `WeaponSystem` (`src/systems/WeaponSystem.ts`) 與 `CollisionSystem` (`src/systems/CollisionSystem.ts`) 支援 6 武器（飛刀、拋物線爆彈、護體飛輪、裂空重鞭、召雷術、迴旋戰斧）與 Lv.6 超武進化（含吸血、多連爆、常駐輪舞等）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 實作 5 分鐘波次曲線、1:30/2:30/3:30 精英圍城與 4:30 Fake-Z 跳躍砸地 Boss 戰、Boss 血條與 Victory 結算。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M5：打擊感調優與美術替換接口** `[COMPLETED]`
+  - `SoundBank` (`src/audio/SoundBank.ts`)：Web Audio API 程式合成音效池，具分通道節流冷卻（`hit`, `explosion`, `lightning`, `gem`, `levelUp`, `playerHit`, `bossSlam`）防爆音與 `M` 鍵 / HUD 靜音切換。
+  - Screen Shake 攝影機震動（爆彈、Boss 砸地、玩家受擊觸發，渲染端衰減不影響模擬座標）。
+  - `AtlasLoader` (`src/render/AtlasLoader.ts`)：外部 PixiJS JSON Sprite Sheet 載入接口，支援逐幀 fallback 至 `createGrayboxAtlas()`。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+
+### 外部美術替換規範 (`AtlasLoader`)
+傳入 `loadGameAtlas('/assets/atlas.json')` 即可替換以下 Frame 名稱（缺漏幀自動保留 Graybox 佔位圖）：
+- 場景與陰影：`ground_tile`, `shadow`
+- 角色與怪物：`player_0..1`, `enemy_normal_0..1`, `enemy_flash`, `enemy_fast_0..1`, `enemy_tank_0..1`, `enemy_boss_0..1`
+- 投射物與 VFX：`proj_knife`, `proj_bomb`, `proj_orbit`, `proj_boomerang`, `vfx_explosion`, `vfx_slash`, `vfx_lightning`
+- 掉落物：`gem_0..2`, `pickup_magnet`, `pickup_heal`

@@ -17,8 +17,14 @@ export class LevelUpModal {
 
     choices.forEach((choice, idx) => {
       const btn = document.createElement('button');
-      btn.className = 'upgrade-card';
-      const badgeClass = choice.category === 'PASSIVE' ? 'card-badge passive' : 'card-badge';
+      btn.className =
+        choice.category === 'EVOLUTION' ? 'upgrade-card evo-card' : 'upgrade-card';
+      const badgeClass =
+        choice.category === 'EVOLUTION'
+          ? 'card-badge evo'
+          : choice.category === 'PASSIVE'
+            ? 'card-badge passive'
+            : 'card-badge';
       btn.innerHTML = `
         <div class="card-head">
           <span class="${badgeClass}">${choice.category}</span>

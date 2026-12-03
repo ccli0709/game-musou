@@ -1,4 +1,5 @@
 import { Application } from 'pixi.js';
+import { SoundBank } from './audio/SoundBank.ts';
 import { GameLoop } from './core/GameLoop.ts';
 import { createInitialBuild, GamePhase } from './core/GameState.ts';
 import { InputManager } from './core/InputManager.ts';
@@ -7,14 +8,15 @@ import { DamageTextPool } from './ecs/DamageTextPool.ts';
 import { EnemyPool, MAX_ENEMIES } from './ecs/EnemyPool.ts';
 import { PickupPool } from './ecs/PickupPool.ts';
 import { ProjectilePool } from './ecs/ProjectilePool.ts';
-import { createGrayboxAtlas } from './render/AtlasGenerator.ts';
+import { loadGameAtlas } from './render/AtlasLoader.ts';
 import { BatchRenderer } from './render/BatchRenderer.ts';
 import { DamageTextRenderer } from './render/DamageTextRenderer.ts';
 import { SpatialHashGrid } from './spatial/SpatialHashGrid.ts';
-import { updateCollisionSystem } from './systems/CollisionSystem.ts';
+import { CombatFeedback, updateCollisionSystem } from './systems/CollisionSystem.ts';
 import { PlayerState, updateMovementSystem } from './systems/MovementSystem.ts';
 import { updatePickupSystem } from './systems/PickupSystem.ts';
 import { calcNextLevelXp, rollUpgradeChoices } from './systems/UpgradeSystem.ts';
+import { BossHudInfo, WaveSpawner } from './systems/WaveSpawner.ts';
 import { WeaponSystem } from './systems/WeaponSystem.ts';
 import { HudOverlay } from './ui/HudOverlay.ts';
 import { LevelUpModal } from './ui/LevelUpModal.ts';
@@ -33,13 +35,18 @@ async function bootstrap(): Promise<void> {
   });
   host.appendChild(app.canvas);
 
-  const atlas = createGrayboxAtlas();
+  const atlas = await loadGameAtlas();
   const renderer = new BatchRenderer(atlas);
   const textRenderer = new DamageTextRenderer();
   renderer.resize(app.screen.width, app.screen.height);
 
   app.stage.addChild(renderer.worldContainer);
   app.stage.addChild(textRenderer.container);
+
+  const sound = new SoundBank();
+  const unlockAudio = (): void => sound.unlock();
+  window.addEventListener('pointerdown', unlockAudio, { once: true });
+  window.addEventListener('keydown', unlockAudio, { once: true });
 
   const input = new InputManager(app.canvas);
   const prng = new PRNG(20261202);
@@ -49,11 +56,14 @@ async function bootstrap(): Promise<void> {
   const damageTexts = new DamageTextPool();
   const grid = new SpatialHashGrid();
   const weaponSystem = new WeaponSystem();
+  const waveSpawner = new WaveSpawner();
   const hud = new HudOverlay();
   const levelUpModal = new LevelUpModal();
 
   const gameOverModal = document.getElementById('gameover-modal')!;
+  const endTitleEl = document.getElementById('end-title')!;
   const gameOverStats = document.getElementById('gameover-stats')!;
+  const muteBtn = document.getElementById('btn-mute')!;
 
   const player: PlayerState = {
     x: 0,
@@ -74,9 +84,20 @@ async function bootstrap(): Promise<void> {
   let camX = 0;
   let camY = 0;
   let elapsed = 0;
-  let trickleTimer = 0;
+  const bossInfo: BossHudInfo = { active: false, hp: 0, maxHp: 0 };
+  const feedback: CombatFeedback = { shake: 0 };
 
-  const spawnRing = (count: number): void => {
+  const toggleMute = (): void => {
+    sound.unlock();
+    const muted = sound.toggleMute();
+    muteBtn.textContent = muted ? 'SFX: OFF' : 'SFX: ON';
+  };
+  muteBtn.addEventListener('click', toggleMute);
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyM' && !e.repeat) toggleMute();
+  });
+
+  const spawnDebugRing = (count: number): void => {
     const minR = Math.max(app.screen.width, app.screen.height) * 0.55;
     const maxR = minR + 260;
 
@@ -92,7 +113,6 @@ async function bootstrap(): Promise<void> {
       enemies.spawn({
         x: player.x + Math.cos(angle) * dist,
         y: player.y + Math.sin(angle) * dist,
-        z: 0,
         hp: typeId === 2 ? 90 : typeId === 1 ? 18 : 30,
         speed,
         radius,
@@ -107,6 +127,8 @@ async function bootstrap(): Promise<void> {
     projectiles.clear();
     pickups.clear();
     damageTexts.clear();
+    weaponSystem.reset();
+    waveSpawner.reset();
 
     player.x = 0;
     player.y = 0;
@@ -122,18 +144,23 @@ async function bootstrap(): Promise<void> {
     camX = 0;
     camY = 0;
     elapsed = 0;
-    trickleTimer = 0;
+    bossInfo.active = false;
+    feedback.shake = 0;
     phase = 'PLAYING';
 
+    hud.updateBuildSummary(build);
+    hud.updateFast(player, build, elapsed, bossInfo);
     gameOverModal.classList.remove('open');
     levelUpModal.hide();
-    spawnRing(120);
   };
 
-  spawnRing(120);
+  hud.updateBuildSummary(build);
 
-  document.getElementById('btn-spawn-500')?.addEventListener('click', () => spawnRing(500));
-  document.getElementById('btn-spawn-3000')?.addEventListener('click', () => spawnRing(3000));
+  document.getElementById('btn-spawn-500')?.addEventListener('click', () => spawnDebugRing(500));
+  document.getElementById('btn-spawn-3000')?.addEventListener('click', () => spawnDebugRing(3000));
+  document.getElementById('btn-skip-boss')?.addEventListener('click', () => {
+    if (elapsed < 270) elapsed = 269.5;
+  });
   document.getElementById('btn-clear')?.addEventListener('click', () => {
     enemies.clear();
     projectiles.clear();
@@ -151,6 +178,16 @@ async function bootstrap(): Promise<void> {
   let frameCounter = 0;
   let fpsTimer = 0;
 
+  const showEndModal = (victory: boolean): void => {
+    phase = victory ? 'VICTORY' : 'GAME_OVER';
+    endTitleEl.textContent = victory ? '討伐成功 VICTORY!' : '戰敗結算';
+    endTitleEl.style.color = victory ? '#fde047' : '#f87171';
+    const min = String(Math.floor(elapsed / 60)).padStart(2, '0');
+    const sec = String(Math.floor(elapsed % 60)).padStart(2, '0');
+    gameOverStats.textContent = `存活時間 ${min}:${sec} ・ 等級 LV.${build.level} ・ 擊殺數 ${player.kills}`;
+    gameOverModal.classList.add('open');
+  };
+
   const loop = new GameLoop(
     (dt) => {
       if (phase !== 'PLAYING') return;
@@ -158,19 +195,37 @@ async function bootstrap(): Promise<void> {
       const t0 = performance.now();
       input.sample();
       if (input.consumeBurst()) {
-        spawnRing(500);
+        spawnDebugRing(500);
       }
 
-      // Temporary M3 trickle spawn until M4 WaveSpawner
-      trickleTimer += dt;
-      if (trickleTimer >= 1.5 && enemies.count < 250) {
-        trickleTimer = 0;
-        spawnRing(28);
-      }
+      waveSpawner.update(
+        dt,
+        elapsed,
+        app.screen.width,
+        app.screen.height,
+        player,
+        enemies,
+        projectiles,
+        prng,
+        bossInfo,
+        sound,
+        feedback,
+      );
 
       updateMovementSystem(dt, player, input.moveX, input.moveY, enemies, grid);
-      weaponSystem.update(dt, player, build, enemies, grid, projectiles, prng);
-      updateCollisionSystem(
+      weaponSystem.update(
+        dt,
+        player,
+        build,
+        enemies,
+        grid,
+        projectiles,
+        pickups,
+        damageTexts,
+        prng,
+        sound,
+      );
+      const bossKilled = updateCollisionSystem(
         dt,
         player,
         enemies,
@@ -179,48 +234,56 @@ async function bootstrap(): Promise<void> {
         pickups,
         damageTexts,
         prng,
+        sound,
+        feedback,
       );
       damageTexts.update(dt);
 
       const xpGained = updatePickupSystem(dt, player, build.pickupRadius, pickups);
       if (xpGained > 0) {
         build.xp += xpGained;
+        sound.play('gem');
       }
 
       elapsed += dt;
       camX += (player.x - camX) * 0.14;
       camY += (player.y - camY) * 0.14;
+      feedback.shake = feedback.shake > 0.2 ? feedback.shake * 0.85 : 0;
 
-      hud.updateFast(player, build, elapsed);
+      hud.updateFast(player, build, elapsed, bossInfo);
 
-      // Check Level Up
-      if (build.xp >= build.nextLevelXp) {
+      if (bossKilled) {
+        showEndModal(true);
+      } else if (player.hp <= 0) {
+        showEndModal(false);
+      } else if (build.xp >= build.nextLevelXp) {
         build.xp -= build.nextLevelXp;
         build.level++;
         build.nextLevelXp = calcNextLevelXp(build.level);
         phase = 'LEVEL_UP';
+        sound.play('levelUp');
         const choices = rollUpgradeChoices(build, prng);
         levelUpModal.show(choices, (picked) => {
           picked.apply(build, player);
-          hud.updateFast(player, build, elapsed);
+          hud.updateBuildSummary(build);
+          hud.updateFast(player, build, elapsed, bossInfo);
           phase = 'PLAYING';
         });
-      } else if (player.hp <= 0) {
-        phase = 'GAME_OVER';
-        const min = String(Math.floor(elapsed / 60)).padStart(2, '0');
-        const sec = String(Math.floor(elapsed % 60)).padStart(2, '0');
-        gameOverStats.textContent = `存活時間 ${min}:${sec} ・ 等級 LV.${build.level} ・ 擊殺數 ${player.kills}`;
-        gameOverModal.classList.add('open');
       }
 
       simAccumMs += performance.now() - t0;
     },
     (_alpha, frameDt) => {
       const t0 = performance.now();
-      renderer.render(camX, camY, player, enemies, projectiles, pickups, elapsed);
+      const shakeX = feedback.shake > 0 ? (Math.random() - 0.5) * 2 * feedback.shake : 0;
+      const shakeY = feedback.shake > 0 ? (Math.random() - 0.5) * 2 * feedback.shake : 0;
+      const rCamX = camX + shakeX;
+      const rCamY = camY + shakeY;
+
+      renderer.render(rCamX, rCamY, player, enemies, projectiles, pickups, elapsed);
       textRenderer.render(
-        camX,
-        camY,
+        rCamX,
+        rCamY,
         app.screen.width,
         app.screen.height,
         damageTexts,

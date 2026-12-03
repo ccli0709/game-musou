@@ -10,11 +10,16 @@ export interface GameAtlas {
     flash: Texture;
     fast: [Texture, Texture];
     tank: [Texture, Texture];
+    boss: [Texture, Texture];
   };
   projectiles: {
     knife: Texture;
     bomb: Texture;
     explosion: Texture;
+    orbit: Texture;
+    slash: Texture;
+    lightning: Texture;
+    boomerang: Texture;
   };
   pickups: {
     gems: [Texture, Texture, Texture];
@@ -24,8 +29,7 @@ export interface GameAtlas {
 }
 
 /**
- * Generates a single packed Canvas2D sprite atlas at startup.
- * All textures share one GPU source so ParticleContainers render in minimal Draw Calls.
+ * Generates a single packed 512x512 Canvas2D sprite atlas at startup.
  */
 export function createGrayboxAtlas(): GameAtlas {
   const canvas = document.createElement('canvas');
@@ -62,6 +66,7 @@ export function createGrayboxAtlas(): GameAtlas {
     squashY: number,
     w = 24,
     h = 30,
+    isBoss = false,
   ) => {
     ctx.save();
     ctx.translate(ox + 24, oy + 44);
@@ -69,13 +74,27 @@ export function createGrayboxAtlas(): GameAtlas {
 
     ctx.fillStyle = bodyColor;
     ctx.strokeStyle = outlineColor;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = isBoss ? 3 : 2;
 
     const hw = w * 0.5;
     ctx.beginPath();
     ctx.roundRect(-hw, -h, w, h, 8);
     ctx.fill();
     ctx.stroke();
+
+    if (isBoss) {
+      // Crown / horns for Boss
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(-10, -h);
+      ctx.lineTo(-14, -h - 8);
+      ctx.lineTo(-4, -h);
+      ctx.lineTo(0, -h - 10);
+      ctx.lineTo(4, -h);
+      ctx.lineTo(14, -h - 8);
+      ctx.lineTo(10, -h);
+      ctx.fill();
+    }
 
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(2, -h + 8, 4, 5);
@@ -87,7 +106,7 @@ export function createGrayboxAtlas(): GameAtlas {
   drawChar(0, 128, '#38bdf8', '#e0f2fe', 1.0, 24, 32);
   drawChar(48, 128, '#38bdf8', '#e0f2fe', 0.9, 24, 32);
 
-  // Row y=176: Normal Mob
+  // Row y=176: Normal Mob + Flash
   drawChar(0, 176, '#ef4444', '#7f1d1d', 1.0, 22, 24);
   drawChar(48, 176, '#ef4444', '#7f1d1d', 0.88, 22, 24);
   drawChar(96, 176, '#ffffff', '#ffffff', 1.0, 22, 24);
@@ -96,12 +115,14 @@ export function createGrayboxAtlas(): GameAtlas {
   drawChar(0, 224, '#f59e0b', '#78350f', 1.0, 18, 22);
   drawChar(48, 224, '#f59e0b', '#78350f', 0.88, 18, 22);
 
-  // Row y=272: Tank Mob
+  // Row y=272: Tank Mob & Boss
   drawChar(0, 272, '#a855f7', '#581c87', 1.0, 28, 34);
   drawChar(48, 272, '#a855f7', '#581c87', 0.92, 28, 34);
+  drawChar(96, 272, '#dc2626', '#fef08a', 1.0, 32, 34, true);
+  drawChar(144, 272, '#dc2626', '#fef08a', 0.92, 32, 34, true);
 
-  // Row y=320: Projectiles (24x24)
-  // Knife / Bolt at (0, 320) pointing right (+X)
+  // Row y=320: Small Projectiles (24x24)
+  // 0: Knife (0, 320)
   ctx.save();
   ctx.translate(12, 332);
   ctx.fillStyle = '#bae6fd';
@@ -117,7 +138,7 @@ export function createGrayboxAtlas(): GameAtlas {
   ctx.stroke();
   ctx.restore();
 
-  // Bomb at (24, 320)
+  // 1: Bomb (24, 320)
   ctx.save();
   ctx.translate(36, 332);
   ctx.fillStyle = '#fb923c';
@@ -133,7 +154,40 @@ export function createGrayboxAtlas(): GameAtlas {
   ctx.fill();
   ctx.restore();
 
-  // Explosion ring at (0, 352) size 64x64
+  // 2: Orbit Saw/Blade (48, 320)
+  ctx.save();
+  ctx.translate(60, 332);
+  ctx.fillStyle = '#c084fc';
+  ctx.strokeStyle = '#faf5ff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const r = k % 2 === 0 ? 10 : 5;
+    if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // 3: Boomerang Axe/Scythe (72, 320)
+  ctx.save();
+  ctx.translate(84, 332);
+  ctx.fillStyle = '#34d399';
+  ctx.strokeStyle = '#ecfdf5';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 9, -Math.PI * 0.75, Math.PI * 0.75);
+  ctx.arc(-3, 0, 6, Math.PI * 0.65, -Math.PI * 0.65, true);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // Row y=352: VFX (64x64)
+  // Explosion ring at (0, 352)
   const expGrad = ctx.createRadialGradient(32, 384, 4, 32, 384, 30);
   expGrad.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
   expGrad.addColorStop(0.6, 'rgba(249, 115, 22, 0.6)');
@@ -142,6 +196,35 @@ export function createGrayboxAtlas(): GameAtlas {
   ctx.beginPath();
   ctx.arc(32, 384, 30, 0, Math.PI * 2);
   ctx.fill();
+
+  // Whip/Slash arc at (64, 352) 64x64
+  ctx.save();
+  ctx.translate(96, 384);
+  ctx.strokeStyle = '#f8fafc';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(-8, 0, 26, -Math.PI * 0.42, Math.PI * 0.42);
+  ctx.stroke();
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(-6, 0, 28, -Math.PI * 0.45, Math.PI * 0.45);
+  ctx.stroke();
+  ctx.restore();
+
+  // Lightning bolt pillar at (128, 352) 32x64
+  ctx.save();
+  ctx.fillStyle = 'rgba(125, 211, 252, 0.45)';
+  ctx.fillRect(136, 352, 16, 64);
+  ctx.strokeStyle = '#fef08a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(144, 352);
+  ctx.lineTo(138, 372);
+  ctx.lineTo(150, 388);
+  ctx.lineTo(142, 416);
+  ctx.stroke();
+  ctx.restore();
 
   // Row y=424: Pickups (24x24 cells)
   const drawGem = (ox: number, fill: string, stroke: string) => {
@@ -160,9 +243,9 @@ export function createGrayboxAtlas(): GameAtlas {
     ctx.stroke();
     ctx.restore();
   };
-  drawGem(0, '#38bdf8', '#e0f2fe');   // Blue XP
-  drawGem(24, '#4ade80', '#dcfce7');  // Green XP
-  drawGem(48, '#f43f5e', '#ffe4e6');  // Red XP
+  drawGem(0, '#38bdf8', '#e0f2fe');
+  drawGem(24, '#4ade80', '#dcfce7');
+  drawGem(48, '#f43f5e', '#ffe4e6');
 
   // Magnet at (72, 424)
   ctx.save();
@@ -199,11 +282,16 @@ export function createGrayboxAtlas(): GameAtlas {
       flash: sub(96, 176, 48, 48),
       fast: [sub(0, 224, 48, 48), sub(48, 224, 48, 48)],
       tank: [sub(0, 272, 48, 48), sub(48, 272, 48, 48)],
+      boss: [sub(96, 272, 48, 48), sub(144, 272, 48, 48)],
     },
     projectiles: {
       knife: sub(0, 320, 24, 24),
       bomb: sub(24, 320, 24, 24),
+      orbit: sub(48, 320, 24, 24),
+      boomerang: sub(72, 320, 24, 24),
       explosion: sub(0, 352, 64, 64),
+      slash: sub(64, 352, 64, 64),
+      lightning: sub(128, 352, 32, 64),
     },
     pickups: {
       gems: [sub(0, 424, 24, 24), sub(24, 424, 24, 24), sub(48, 424, 24, 24)],

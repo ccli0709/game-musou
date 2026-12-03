@@ -1,6 +1,11 @@
+import { SoundBank } from '../audio/SoundBank.ts';
 import { PRNG } from '../core/PRNG.ts';
 import { DamageTextPool } from '../ecs/DamageTextPool.ts';
-import { EnemyPool } from '../ecs/EnemyPool.ts';
+import {
+  ENEMY_FLAG_BOSS,
+  ENEMY_FLAG_ELITE,
+  EnemyPool,
+} from '../ecs/EnemyPool.ts';
 import {
   PICKUP_KIND_HEAL,
   PICKUP_KIND_MAGNET,
@@ -8,8 +13,12 @@ import {
 } from '../ecs/PickupPool.ts';
 import {
   PROJ_KIND_BOMB,
+  PROJ_KIND_BOOMERANG,
   PROJ_KIND_EXPLOSION_VFX,
   PROJ_KIND_KNIFE,
+  PROJ_KIND_LIGHTNING_VFX,
+  PROJ_KIND_ORBIT,
+  PROJ_KIND_SLASH,
   ProjectilePool,
 } from '../ecs/ProjectilePool.ts';
 import { SpatialHashGrid } from '../spatial/SpatialHashGrid.ts';
@@ -18,25 +27,7 @@ import { GRAVITY, PlayerState } from './MovementSystem.ts';
 const HIT_QUERY_BUF = new Int32Array(256);
 const DEAD_BUF = new Int32Array(256);
 
-function spawnDrop(
-  x: number,
-  y: number,
-  typeId: number,
-  pickups: PickupPool,
-  prng: PRNG,
-): void {
-  const roll = prng.next();
-  if (roll < 0.004) {
-    pickups.spawnSpecial(PICKUP_KIND_MAGNET, x, y, 1);
-  } else if (roll < 0.012) {
-    pickups.spawnSpecial(PICKUP_KIND_HEAL, x, y, 30);
-  } else {
-    const xp = typeId === 2 ? 25 : typeId === 1 ? 12 : 10;
-    pickups.spawnXp(x, y, xp);
-  }
-}
-
-function damageEnemy(
+export function applyEnemyDamage(
   idx: number,
   dmg: number,
   kbX: number,
@@ -44,6 +35,7 @@ function damageEnemy(
   kbZ: number,
   enemies: EnemyPool,
   texts: DamageTextPool,
+  isCrit = false,
 ): boolean {
   if (enemies.hp[idx] <= 0) return false;
   enemies.hp[idx] -= dmg;
@@ -56,14 +48,87 @@ function damageEnemy(
     enemies.vz[idx] = Math.max(enemies.vz[idx], kbZ * resist);
   }
 
-  texts.spawn(enemies.x[idx], enemies.y[idx], enemies.z[idx], dmg, kbZ > 0);
+  texts.spawn(enemies.x[idx], enemies.y[idx], enemies.z[idx], dmg, isCrit || kbZ > 0);
   return enemies.hp[idx] <= 0;
 }
 
+function handleEnemyDeath(
+  idx: number,
+  enemies: EnemyPool,
+  pickups: PickupPool,
+  prng: PRNG,
+  player: PlayerState,
+): boolean {
+  const flags = enemies.flags[idx];
+  const ex = enemies.x[idx];
+  const ey = enemies.y[idx];
+  const typeId = enemies.typeId[idx];
+
+  const isBoss = (flags & ENEMY_FLAG_BOSS) !== 0;
+  const isElite = (flags & ENEMY_FLAG_ELITE) !== 0;
+
+  if (isElite) {
+    pickups.spawnXp(ex, ey, 220);
+    pickups.spawnSpecial(PICKUP_KIND_MAGNET, ex + 18, ey, 1);
+    pickups.spawnSpecial(PICKUP_KIND_HEAL, ex - 18, ey, 35);
+  } else {
+    const roll = prng.next();
+    if (roll < 0.003) {
+      pickups.spawnSpecial(PICKUP_KIND_MAGNET, ex, ey, 1);
+    } else if (roll < 0.01) {
+      pickups.spawnSpecial(PICKUP_KIND_HEAL, ex, ey, 30);
+    } else {
+      const xp = typeId === 2 ? 28 : typeId === 1 ? 14 : 10;
+      pickups.spawnXp(ex, ey, xp);
+    }
+  }
+
+  enemies.removeAt(idx);
+  player.kills++;
+  return isBoss;
+}
+
+function flushDeadBuffer(
+  deadCount: number,
+  enemies: EnemyPool,
+  pickups: PickupPool,
+  prng: PRNG,
+  player: PlayerState,
+): boolean {
+  if (deadCount <= 0) return false;
+  // Insertion sort descending
+  for (let a = 1; a < deadCount; a++) {
+    const key = DEAD_BUF[a];
+    let b = a - 1;
+    while (b >= 0 && DEAD_BUF[b] < key) {
+      DEAD_BUF[b + 1] = DEAD_BUF[b];
+      b--;
+    }
+    DEAD_BUF[b + 1] = key;
+  }
+
+  let bossKilled = false;
+  let prev = -1;
+  for (let d = 0; d < deadCount; d++) {
+    const idx = DEAD_BUF[d];
+    if (idx === prev) continue;
+    prev = idx;
+    if (handleEnemyDeath(idx, enemies, pickups, prng, player)) {
+      bossKilled = true;
+    }
+  }
+  return bossKilled;
+}
+
 /**
- * Integrates projectiles, checks SpatialHashGrid hits, triggers Fake-Z knockups,
- * and evaluates player contact damage with i-frames.
+ * Integrates all 6 weapon projectile types, checks SpatialHashGrid hits,
+ * triggers Fake-Z knockups, and evaluates player contact damage.
+ * Returns true if the Boss was killed this step.
  */
+export interface CombatFeedback {
+  shake: number;
+}
+
 export function updateCollisionSystem(
   dt: number,
   player: PlayerState,
@@ -73,8 +138,11 @@ export function updateCollisionSystem(
   pickups: PickupPool,
   texts: DamageTextPool,
   prng: PRNG,
-): void {
-  // 1. Update projectiles & check hits against SpatialHashGrid
+  sound: SoundBank,
+  feedback: CombatFeedback,
+): boolean {
+  let bossKilled = false;
+
   let p = 0;
   while (p < projectiles.count) {
     const kind = projectiles.kind[p];
@@ -85,12 +153,20 @@ export function updateCollisionSystem(
       continue;
     }
 
-    if (kind === PROJ_KIND_EXPLOSION_VFX) {
+    if (kind === PROJ_KIND_EXPLOSION_VFX || kind === PROJ_KIND_LIGHTNING_VFX) {
       p++;
       continue;
     }
 
     // Integrate motion
+    if (kind === PROJ_KIND_BOOMERANG) {
+      const launchAngle = projectiles.aoeRadius[p];
+      const pull = 760;
+      projectiles.vx[p] -= Math.cos(launchAngle) * pull * dt;
+      projectiles.vy[p] -= Math.sin(launchAngle) * pull * dt;
+      projectiles.rotation[p] += dt * 16;
+    }
+
     const px = (projectiles.x[p] += projectiles.vx[p] * dt);
     const py = (projectiles.y[p] += projectiles.vy[p] * dt);
 
@@ -100,7 +176,6 @@ export function updateCollisionSystem(
       projectiles.rotation[p] += dt * 8;
 
       if (projectiles.z[p] <= 0) {
-        // Detonate AOE with Fake-Z knockup
         const aoe = projectiles.aoeRadius[p];
         const dmg = projectiles.damage[p];
         const hits = grid.queryRadius(px, py, aoe, enemies.x, enemies.y, HIT_QUERY_BUF);
@@ -111,43 +186,29 @@ export function updateCollisionSystem(
           const dx = enemies.x[eIdx] - px;
           const dy = enemies.y[eIdx] - py;
           const dist = Math.hypot(dx, dy) || 1;
-          const kbForce = 260;
-          const kbZ = 340;
           if (
-            damageEnemy(
+            applyEnemyDamage(
               eIdx,
               dmg,
-              (dx / dist) * kbForce,
-              (dy / dist) * kbForce,
-              kbZ,
+              (dx / dist) * 260,
+              (dy / dist) * 260,
+              340,
               enemies,
               texts,
+              true,
             )
           ) {
             DEAD_BUF[deadCount++] = eIdx;
           }
         }
 
-        // Remove dead enemies in descending index order so Swap-and-Pop never invalidates remaining indices
         if (deadCount > 0) {
-          for (let a = 1; a < deadCount; a++) {
-            const key = DEAD_BUF[a];
-            let b = a - 1;
-            while (b >= 0 && DEAD_BUF[b] < key) {
-              DEAD_BUF[b + 1] = DEAD_BUF[b];
-              b--;
-            }
-            DEAD_BUF[b + 1] = key;
+          if (flushDeadBuffer(deadCount, enemies, pickups, prng, player)) {
+            bossKilled = true;
           }
-          for (let d = 0; d < deadCount; d++) {
-            const deadIdx = DEAD_BUF[d];
-            spawnDrop(enemies.x[deadIdx], enemies.y[deadIdx], enemies.typeId[deadIdx], pickups, prng);
-            enemies.removeAt(deadIdx);
-            player.kills++;
-          }
+          grid.rebuild(enemies.x, enemies.y, enemies.count);
         }
 
-        // Spawn transient explosion VFX
         projectiles.spawn({
           kind: PROJ_KIND_EXPLOSION_VFX,
           x: px,
@@ -162,13 +223,79 @@ export function updateCollisionSystem(
           pierce: 0,
         });
 
+        sound.play('explosion');
+        feedback.shake = Math.min(14, feedback.shake + 4.5);
+
         projectiles.removeAt(p);
-        // Rebuild grid only if enemies were removed to keep subsequent knife checks accurate
-        if (hits > 0) {
-          grid.rebuild(enemies.x, enemies.y, enemies.count);
-        }
         continue;
       }
+
+      p++;
+      continue;
+    }
+
+    // Periodic hit cooldown for piercing/continuous weapons (Orbit, Slash, Boomerang)
+    if (kind === PROJ_KIND_ORBIT || kind === PROJ_KIND_SLASH || kind === PROJ_KIND_BOOMERANG) {
+      if (kind === PROJ_KIND_SLASH) {
+        // Slash deals damage on first frame only
+        if (projectiles.lastHit[p] === 1) {
+          p++;
+          continue;
+        }
+        projectiles.lastHit[p] = 1;
+      } else {
+        // Orbit & Boomerang tick every ~0.18s per projectile
+        projectiles.hitCooldown[p] -= dt;
+        if (projectiles.hitCooldown[p] > 0) {
+          p++;
+          continue;
+        }
+        projectiles.hitCooldown[p] = 0.16;
+      }
+
+      const pRad = projectiles.radius[p];
+      const hits = grid.queryRadius(px, py, pRad + 20, enemies.x, enemies.y, HIT_QUERY_BUF);
+      let deadCount = 0;
+      let healed = 0;
+      const ls = projectiles.lifesteal[p];
+
+      for (let k = 0; k < hits; k++) {
+        const eIdx = HIT_QUERY_BUF[k];
+        if (enemies.z[eIdx] > 70) continue;
+        const dx = enemies.x[eIdx] - px;
+        const dy = enemies.y[eIdx] - py;
+        const hitDist = pRad + enemies.radius[eIdx];
+        if (dx * dx + dy * dy <= hitDist * hitDist) {
+          const dist = Math.hypot(dx, dy) || 1;
+          const kb = kind === PROJ_KIND_SLASH ? 240 : 140;
+          if (
+            applyEnemyDamage(
+              eIdx,
+              projectiles.damage[p],
+              (dx / dist) * kb,
+              (dy / dist) * kb,
+              kind === PROJ_KIND_SLASH ? 120 : 0,
+              enemies,
+              texts,
+              kind === PROJ_KIND_SLASH,
+            )
+          ) {
+            DEAD_BUF[deadCount++] = eIdx;
+          }
+          if (ls > 0 && healed < 4) {
+            player.hp = Math.min(player.maxHp, player.hp + ls);
+            healed += ls;
+          }
+        }
+      }
+
+      if (deadCount > 0) {
+        if (flushDeadBuffer(deadCount, enemies, pickups, prng, player)) {
+          bossKilled = true;
+        }
+        grid.rebuild(enemies.x, enemies.y, enemies.count);
+      }
+      if (hits > 0) sound.play('hit');
 
       p++;
       continue;
@@ -188,21 +315,21 @@ export function updateCollisionSystem(
         const hitDist = pRad + enemies.radius[eIdx];
         if (dx * dx + dy * dy <= hitDist * hitDist) {
           projectiles.lastHit[p] = eIdx;
+          sound.play('hit');
           const vLen = Math.hypot(projectiles.vx[p], projectiles.vy[p]) || 1;
-          const kbForce = 160;
-          const killed = damageEnemy(
+          const killed = applyEnemyDamage(
             eIdx,
             projectiles.damage[p],
-            (projectiles.vx[p] / vLen) * kbForce,
-            (projectiles.vy[p] / vLen) * kbForce,
+            (projectiles.vx[p] / vLen) * 150,
+            (projectiles.vy[p] / vLen) * 150,
             0,
             enemies,
             texts,
           );
           if (killed) {
-            spawnDrop(enemies.x[eIdx], enemies.y[eIdx], enemies.typeId[eIdx], pickups, prng);
-            enemies.removeAt(eIdx);
-            player.kills++;
+            if (handleEnemyDeath(eIdx, enemies, pickups, prng, player)) {
+              bossKilled = true;
+            }
             grid.rebuild(enemies.x, enemies.y, enemies.count);
           }
 
@@ -223,27 +350,33 @@ export function updateCollisionSystem(
     p++;
   }
 
-  // 2. Player contact damage with i-frames
+  // Player contact damage with i-frames
   if (player.invulnTimer <= 0 && enemies.count > 0) {
     const nearby = grid.queryRadius(
       player.x,
       player.y,
-      player.radius + 20,
+      player.radius + 36,
       enemies.x,
       enemies.y,
       HIT_QUERY_BUF,
     );
     for (let k = 0; k < nearby; k++) {
       const eIdx = HIT_QUERY_BUF[k];
-      if (enemies.z[eIdx] > 28) continue;
+      if (enemies.z[eIdx] > 32) continue;
       const dx = enemies.x[eIdx] - player.x;
       const dy = enemies.y[eIdx] - player.y;
       const minD = player.radius + enemies.radius[eIdx] - 3;
       if (dx * dx + dy * dy <= minD * minD) {
-        player.hp = Math.max(0, player.hp - 10);
+        const isBoss = (enemies.flags[eIdx] & ENEMY_FLAG_BOSS) !== 0;
+        const isElite = (enemies.flags[eIdx] & ENEMY_FLAG_ELITE) !== 0;
+        player.hp = Math.max(0, player.hp - (isBoss ? 24 : isElite ? 16 : 10));
         player.invulnTimer = 0.45;
+        sound.play('playerHit');
+        feedback.shake = Math.min(14, feedback.shake + 7);
         break;
       }
     }
   }
+
+  return bossKilled;
 }
