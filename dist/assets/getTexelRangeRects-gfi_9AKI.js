@@ -1,4 +1,4 @@
-import{w as y,g as x,c as l,u as _,B as g,d as h,E as I,e as p}from"./index-CDHa_udm.js";const E={name:"texture-bit",vertex:{header:`
+import{w as y,g as x,c as l,u as _,B as g,d as h,E as I,e as p}from"./game-D0OD-568.js";const E={name:"texture-bit",vertex:{header:`
 
         struct TextureUniforms {
             uTextureMatrix:mat3x3<f32>,
