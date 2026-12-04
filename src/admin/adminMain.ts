@@ -4,6 +4,7 @@ import {
   fetchCmsAll,
   saveCmsCollection,
 } from './cmsClient.ts';
+import { createMapCanvasEditor } from './MapCanvasEditor.ts';
 import {
   generateRandomEnemies,
   generateRandomEvents,
@@ -13,6 +14,7 @@ import {
   generateRandomStories,
   generateRandomWeapons,
 } from './randomGenerator.ts';
+import { createWaveTimelineEditor } from './WaveTimelineEditor.ts';
 
 const DEFAULT_RANDOM_COUNTS: Record<CmsCollectionKey, number> = {
   enemies: 4,
@@ -441,9 +443,18 @@ function renderMaps(list: HTMLElement): void {
       bundle!.maps.splice(idx, 1);
       renderContent();
     });
+    const headStrong = card.querySelector('.item-head strong')!;
+    const refreshHead = () => {
+      headStrong.textContent = `${m.name} (${m.id}) — 障礙物 ${m.obstacles.length} 個`;
+    };
+    const canvasEditor = createMapCanvasEditor(m, refreshHead);
+
     grid.append(
       field('ID', m.id, 'text', (v) => (m.id = v)),
-      field('地圖名稱', m.name, 'text', (v) => (m.name = v)),
+      field('地圖名稱', m.name, 'text', (v) => {
+        m.name = v;
+        refreshHead();
+      }),
       field('地面色調', m.groundTint, 'text', (v) => (m.groundTint = v)),
       field('環境背景色', m.ambientColor, 'text', (v) => (m.ambientColor = v)),
       field('邊界半寬 (0=無限)', m.arenaBounds?.halfW ?? 0, 'number', (v) => {
@@ -456,6 +467,7 @@ function renderMaps(list: HTMLElement): void {
         if (hh > 0 && m.arenaBounds) m.arenaBounds.halfH = hh;
       }),
     );
+    card.appendChild(canvasEditor);
     list.appendChild(card);
   });
 }
@@ -500,14 +512,33 @@ function renderStages(list: HTMLElement): void {
       }),
     );
 
+    card.appendChild(createWaveTimelineEditor(s, bundle!.events));
+
+    const testBar = document.createElement('div');
+    testBar.style.display = 'flex';
+    testBar.style.gap = '8px';
+    testBar.style.alignItems = 'center';
+    testBar.style.marginTop = '10px';
+
+    const diffSel = document.createElement('select');
+    diffSel.innerHTML = `
+      <option value="NORMAL">普通 (1.0x)</option>
+      <option value="HARD">困難 (1.6x)</option>
+      <option value="HELL">煉獄 (2.5x)</option>
+    `;
+
     const testLink = document.createElement('a');
-    testLink.className = 'btn';
-    testLink.style.display = 'inline-block';
-    testLink.style.marginTop = '10px';
-    testLink.href = `/index.html?stage=${encodeURIComponent(s.id)}&diff=NORMAL`;
+    testLink.className = 'btn primary';
     testLink.target = '_blank';
-    testLink.textContent = '▶ 在新分頁測試此關卡';
-    card.appendChild(testLink);
+    const updateHref = () => {
+      testLink.href = `/index.html?stage=${encodeURIComponent(s.id)}&diff=${diffSel.value}`;
+    };
+    diffSel.addEventListener('change', updateHref);
+    updateHref();
+    testLink.textContent = '▶ 在新分頁啟動試玩';
+
+    testBar.append(diffSel, testLink);
+    card.appendChild(testBar);
 
     list.appendChild(card);
   });

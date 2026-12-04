@@ -1,6 +1,6 @@
 # Web 2.5D 割草遊戲 — 技術開發規格書 (SPEC)
 
-> **Status**: `COMPLETED (M1–M5 Implemented)` | **Last Updated**: 2026-12-04  
+> **Status**: `COMPLETED (M1–M9 Implemented)` | **Last Updated**: 2026-12-04  
 > **Target**: Web 2.5D Survivors-like 割草遊戲（支援 1,500–3,000 實體同屏 @ 60 FPS）
 
 ---
@@ -318,5 +318,7 @@ public/data/
   - `vite.config.ts` 設定 Multi-Page 隔離打包（`dist/admin.html` 與 `dist/index.html` 完全分離）。
   - 建立 `admin.html`、`src/admin/cmsClient.ts`、`src/admin/adminMain.ts` 與 `src/admin/randomGenerator.ts` 實現 7 大分頁 CRUD、測試跳轉與「一鍵合理難度梯度隨機重新生成」（可自訂生成數量，含引用關聯與防重疊障礙物生成）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
-- **M9：視覺化地圖擺設與關卡波次編排器**
-  - `/admin.html` 加入 Canvas 障礙物擺放器、波次曲線圖預覽與一鍵帶參數啟動試玩（`/index.html?stage=<id>&diff=<tier>`）。
+- **M9：視覺化地圖擺設與關卡波次編排器** `[COMPLETED]`
+  - `MapCanvasEditor` (`src/admin/MapCanvasEditor.ts`)：互動式 Canvas 擺放器（左鍵新增/拖曳石柱與水池、右鍵刪除、顯示競技場邊界與出生點安全區）。
+  - `WaveTimelineEditor` (`src/admin/WaveTimelineEditor.ts`)：波次時間軸曲線預覽圖（顯示同屏目標數柱狀、HP 倍率折線、Boss 紅線與事件黃點）+ 波次區間編輯 + 帶難度參數一鍵啟動試玩 (`/index.html?stage=<id>&diff=<tier>`)。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
