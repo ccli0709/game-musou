@@ -144,11 +144,12 @@ export class HazardSystem {
     for (let i = 0; i < obstacles.length; i++) {
       const obs = obstacles[i];
       const k = obs.kind ?? 'pillar';
-      if (k !== 'poison_swamp' && k !== 'ice' && k !== 'wind_boost') continue;
+      if (k !== 'poison_swamp' && k !== 'ice' && k !== 'wind_boost' && k !== 'pit') continue;
       const dx = x - obs.x;
       const dy = y - obs.y;
       if (dx * dx + dy * dy <= obs.radius * obs.radius) {
         if (k === 'poison_swamp') mult *= 0.7;
+        else if (k === 'pit') mult *= 0.3333;
         else if (k === 'ice') mult *= 1.35;
         else if (k === 'wind_boost') mult *= 1.5;
       }
@@ -323,16 +324,20 @@ export class HazardSystem {
     let inSpikes = false;
     let inLava = false;
     let inHeal = false;
+    let inPit = false;
     const isDashing = player.dashTimer > 0;
 
     for (let i = 0; i < obstacles.length; i++) {
       const obs = obstacles[i];
       const k = obs.kind ?? 'pillar';
-      if (k === 'pillar' || k === 'pit' || k === 'barrel') continue;
+      if (k === 'pillar' || k === 'barrel') continue;
       const dx = player.x - obs.x;
       const dy = player.y - obs.y;
       if (dx * dx + dy * dy <= obs.radius * obs.radius) {
-        if (k === 'poison_swamp') {
+        if (k === 'pit') {
+          inPit = true;
+          speedMult *= 0.3333;
+        } else if (k === 'poison_swamp') {
           if (!isDashing) {
             inPoison = true;
             speedMult *= 0.7;
@@ -355,6 +360,15 @@ export class HazardSystem {
 
     this.playerSpeedMult = speedMult;
     this.playerOnIce = onIce;
+
+    // Musou passive decay & Pit "forced calm down" cooling effect
+    if (inPit && player.musou >= player.maxMusou) {
+      player.musou = player.maxMusou * 0.8;
+      vfx?.emitBurst(VFX_WIND, player.x, player.y, player.z, 6);
+    } else if (player.musou > 0 && player.musou < player.maxMusou) {
+      const decayPerSec = 2.5 * (inPit ? 3 : 1);
+      player.musou = Math.max(0, player.musou - decayPerSec * dt);
+    }
 
     if (inHeal && player.hp < player.maxHp) {
       player.hp = Math.min(player.maxHp, player.hp + 8 * dt);

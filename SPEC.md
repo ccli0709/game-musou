@@ -232,37 +232,157 @@ Stage (Container)
   - 自動索敵扇形飛刀 + Fake-Z 拋物線爆破炸彈（AOE 擊飛 + 地面陰影縮放 + 爆破光環 VFX + 受擊閃白）。
   - 實作 `DamageTextPool` (`src/ecs/DamageTextPool.ts`) 與 `DamageTextRenderer` (`src/render/DamageTextRenderer.ts`)。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
-  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
+  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（未滿 100% 前每秒隨時間遞減 `2.5`，達 100% 後不遞減；滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動 + **依角色專武觸發專屬狂暴發動動畫**（8向劍氣/8連拋物線爆彈/14道天雷柱/24向千刃齊射等）。
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影；衝刺期間免疫毒沼/尖刺並撞飛小怪，衝刺後恢復期顯示喘氣霧氣與汗珠符號。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M3：經驗系統、升級三選一與 HTML HUD** `[COMPLETED]`
   - `PickupPool` (`src/ecs/PickupPool.ts`) 實作經驗寶石、磁鐵、回血肉塊與 `>= 3500` Gem Merging 防溢池合併。
@@ -270,111 +390,471 @@ Stage (Container)
   - `GameState` (`src/core/GameState.ts`) 與 `UpgradeSystem` (`src/systems/UpgradeSystem.ts`) 實作等級曲線與動態 3 選 1 構築池。
   - `HudOverlay` (`src/ui/HudOverlay.ts`)、`LevelUpModal` (`src/ui/LevelUpModal.ts`，支援滑鼠與 `1/2/3` 鍵快選) 與 `Game Over` 重來迴圈。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
-  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
+  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（未滿 100% 前每秒隨時間遞減 `2.5`，達 100% 後不遞減；滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動 + **依角色專武觸發專屬狂暴發動動畫**（8向劍氣/8連拋物線爆彈/14道天雷柱/24向千刃齊射等）。
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影；衝刺期間免疫毒沼/尖刺並撞飛小怪，衝刺後恢復期顯示喘氣霧氣與汗珠符號。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M4：6 武器 + 6 被動 + 超武合成 + 5 分鐘波次** `[COMPLETED]`
   - 資料驅動表：[weapons.ts](file:///d:/Repositories/game-musou/src/data/weapons.ts)、[passives.ts](file:///d:/Repositories/game-musou/src/data/passives.ts)、[waves.ts](file:///d:/Repositories/game-musou/src/data/waves.ts)。
   - `WeaponSystem` (`src/systems/WeaponSystem.ts`) 與 `CollisionSystem` (`src/systems/CollisionSystem.ts`) 支援 6 武器（飛刀、拋物線爆彈、護體飛輪、裂空重鞭、召雷術、迴旋戰斧）與 Lv.6 超武進化（含吸血、多連爆、常駐輪舞等）。
   - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 實作 5 分鐘波次曲線、1:30/2:30/3:30 精英圍城與 4:30 Fake-Z 跳躍砸地 Boss 戰、Boss 血條與 Victory 結算。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
-  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
+  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（未滿 100% 前每秒隨時間遞減 `2.5`，達 100% 後不遞減；滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動 + **依角色專武觸發專屬狂暴發動動畫**（8向劍氣/8連拋物線爆彈/14道天雷柱/24向千刃齊射等）。
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影；衝刺期間免疫毒沼/尖刺並撞飛小怪，衝刺後恢復期顯示喘氣霧氣與汗珠符號。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M5：打擊感調優與美術替換接口** `[COMPLETED]`
   - `SoundBank` (`src/audio/SoundBank.ts`)：Web Audio API 程式合成音效池，具分通道節流冷卻（`hit`, `explosion`, `lightning`, `gem`, `levelUp`, `playerHit`, `bossSlam`）防爆音與 `M` 鍵 / HUD 靜音切換。
   - Screen Shake 攝影機震動（爆彈、Boss 砸地、玩家受擊觸發，渲染端衰減不影響模擬座標）。
   - `AtlasLoader` (`src/render/AtlasLoader.ts`)：外部 PixiJS JSON Sprite Sheet 載入接口，支援逐幀 fallback 至 `createGrayboxAtlas()`。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
-  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
+  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（未滿 100% 前每秒隨時間遞減 `2.5`，達 100% 後不遞減；滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動 + **依角色專武觸發專屬狂暴發動動畫**（8向劍氣/8連拋物線爆彈/14道天雷柱/24向千刃齊射等）。
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影；衝刺期間免疫毒沼/尖刺並撞飛小怪，衝刺後恢復期顯示喘氣霧氣與汗珠符號。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 
 ### 外部美術替換規範 (`AtlasLoader`)
@@ -417,7 +897,7 @@ public/data/
   - `arenaBounds`：若為 `null` 維持無限平鋪；若設定 `{ halfW, halfH }` 則在 `MovementSystem` 中將玩家與怪物位置鉗制於邊界內並繪製邊界警戒線。
   - `obstacles`：靜態/互動圓形地形物件陣列 `{ x, y, radius, kind, blocksMovement, blocksProjectiles }`，共支援 **9 種類型**（除 `barrel` 外皆常駐，負面效果採**敵我皆生效**雙刃劍機制）：
     1. `pillar`（石柱）：擋移動 + 擋低空投射物。
-    2. `pit`（深水池）：擋移動 + 不擋投射物。
+    2. `pit`（深水池）：可通過；敵我移速降至 `1/3`，主角無雙隨時間衰減變為 `3 倍`（若已滿 100% 則立即降至 `80%` 被迫冷靜）。
     3. `barrel`（炸藥桶）：擋移動 + 擋投射物；具獨立血量 (`60 HP`)，受擊歸零後點燃引線 (`1.2s` 閃爍跳火預警) → 持續 `1.0s` 猛烈爆破（每 `0.2s` 對 `165px` 敵我造成大量 AOE 傷害與 Fake-Z 擊飛）→ `8.0s` 後自動重生。
     4. `poison_swamp`（毒沼澤）：可通過；移速 `-30%`，每 `0.5s` 中毒扣血（敵我皆傷）。
     5. `spikes`（尖刺地）：可通過；每 `0.4s` 造成穿刺傷害與微幅擊退閃白（敵我皆傷）。
@@ -446,182 +926,782 @@ public/data/
   - 建立 `public/data/*.json`（`enemies`, `weapons`, `passives`, `maps`, `events`, `stories`, `stages`）與執行期 `ContentLoader` (`src/data/ContentLoader.ts`)。
   - 實作 `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`)：支援 3 個漸進關卡、Normal/Hard/Hell 難度倍率與解鎖、5 種局外魂晶天賦強化與 URL `?stage=&diff=` 直連啟動。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
-  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
+  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（未滿 100% 前每秒隨時間遞減 `2.5`，達 100% 後不遞減；滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動 + **依角色專武觸發專屬狂暴發動動畫**（8向劍氣/8連拋物線爆彈/14道天雷柱/24向千刃齊射等）。
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影；衝刺期間免疫毒沼/尖刺並撞飛小怪，衝刺後恢復期顯示喘氣霧氣與汗珠符號。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M7：多主題地圖、障礙物碰撞與事件/劇情引擎** `[COMPLETED]`
   - `MovementSystem` (`src/systems/MovementSystem.ts`) 支援競技場邊界鉗制與靜態圓形障礙物 $O(K_{obs})$ 推擠。
   - `BatchRenderer` (`src/render/BatchRenderer.ts`) 實作 `setMap()`：主題地面色調、紅色邊界警戒線與 2.5D 石柱障礙物渲染。
   - `EventRunner` (`src/systems/EventRunner.ts`) 與 `StoryOverlay` (`src/ui/StoryOverlay.ts`) 實現資料驅動戰場事件橫幅與開戰/Boss/通關對話腳本（支援 `Space` 推進 / `Esc` 跳過）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
-  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
+  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（未滿 100% 前每秒隨時間遞減 `2.5`，達 100% 後不遞減；滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動 + **依角色專武觸發專屬狂暴發動動畫**（8向劍氣/8連拋物線爆彈/14道天雷柱/24向千刃齊射等）。
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影；衝刺期間免疫毒沼/尖刺並撞飛小怪，衝刺後恢復期顯示喘氣霧氣與汗珠符號。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M8：Vite CMS Middleware 與 `/admin.html` 基礎 CRUD** `[COMPLETED]`
   - 實作 `vite-plugin-cms.ts` (`GET /api/cms/all`, `PUT /api/cms/:collection`) 含跨表引用完整性校驗（檢查武器被動、關卡地圖/Boss/事件/劇情 ID）。
   - `vite.config.ts` 設定 Multi-Page 隔離打包（`dist/admin.html` 與 `dist/index.html` 完全分離）。
   - 建立 `admin.html`、`src/admin/cmsClient.ts`、`src/admin/adminMain.ts` 與 `src/admin/randomGenerator.ts` 實現 7 大分頁 CRUD、測試跳轉與「一鍵合理難度梯度隨機重新生成」（可自訂生成數量，含引用關聯與防重疊障礙物生成）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
-  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
+  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（未滿 100% 前每秒隨時間遞減 `2.5`，達 100% 後不遞減；滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動 + **依角色專武觸發專屬狂暴發動動畫**（8向劍氣/8連拋物線爆彈/14道天雷柱/24向千刃齊射等）。
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影；衝刺期間免疫毒沼/尖刺並撞飛小怪，衝刺後恢復期顯示喘氣霧氣與汗珠符號。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M9：視覺化地圖擺設與關卡波次編排器** `[COMPLETED]`
   - `MapCanvasEditor` (`src/admin/MapCanvasEditor.ts`)：互動式 Canvas 擺放器（左鍵新增/拖曳石柱與水池、右鍵刪除、顯示競技場邊界與出生點安全區）。
   - `WaveTimelineEditor` (`src/admin/WaveTimelineEditor.ts`)：波次時間軸曲線預覽圖（顯示同屏目標數柱狀、HP 倍率折線、Boss 紅線與事件黃點）+ 波次區間編輯 + 帶難度參數一鍵啟動試玩 (`/index.html?stage=<id>&diff=<tier>`)。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
-  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
+  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（未滿 100% 前每秒隨時間遞減 `2.5`，達 100% 後不遞減；滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動 + **依角色專武觸發專屬狂暴發動動畫**（8向劍氣/8連拋物線爆彈/14道天雷柱/24向千刃齊射等）。
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影；衝刺期間免疫毒沼/尖刺並撞飛小怪，衝刺後恢復期顯示喘氣霧氣與汗珠符號。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M10：互動式功能地形與可破壞障礙物系統** `[COMPLETED]`
   - 擴充 `MapObstacleKind` (`src/data/types.ts`) 支援 9 種類型（`pillar`, `pit`, `barrel`, `poison_swamp`, `spikes`, `ice`, `lava`, `heal_zone`, `wind_boost`）。
   - 實作 `HazardSystem` (`src/systems/HazardSystem.ts`)：Zero-GC `SpatialHashGrid` 週期掃描結算敵我皆傷、熔岩 4s 噴發 Fake-Z 擊飛、冰面慣性滑行、炸藥桶受擊引爆 AOE。
   - 擴充 `BatchRenderer` (`src/render/BatchRenderer.ts`) 動態渲染熔岩蓄熱/噴發與炸藥桶，並新增 `VfxParticlePool` (`src/ecs/VfxParticlePool.ts`) + `vfxLayer` 渲染中毒綠泡泡、受傷噴血、回復綠十字、疾風紋與火星粒子特效。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
-  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
+  - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（未滿 100% 前每秒隨時間遞減 `2.5`，達 100% 後不遞減；滿槽時主角呈現微紅脈動並於頭頂顯示 `💢` 生氣符號），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動 + **依角色專武觸發專屬狂暴發動動畫**（8向劍氣/8連拋物線爆彈/14道天雷柱/24向千刃齊射等）。
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影；衝刺期間免疫毒沼/尖刺並撞飛小怪，衝刺後恢復期顯示喘氣霧氣與汗珠符號。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
   - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
   - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
   - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M13：戰術暫停情報面板 (`Q` 鍵) 與戰後武器 DPS 儀表板** `[COMPLETED]`
   - **戰時 `Q` 鍵暫停面板** ([PauseModal.ts](file:///d:/Repositories/game-musou/src/ui/PauseModal.ts))：暫停模擬並顯示主角目前武器（等級/EVO、單擊預估傷害、累計傷害/DPS）、本地圖怪物實時縮放數值與 AI 類型、以及地圖地形障礙物統計與效果。
   - **武器累計傷害與結算 DPS 儀表板**：`ProjectilePool` 新增 `sourceId`、`PlayerBuild` 新增 `damageStats` (`Float64Array`)，`WeaponSystem` / `CollisionSystem` / `HazardSystem` 零 GC 累加各武器與無雙技總傷害，通關或戰敗時渲染總傷害、DPS 與佔比長條圖。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M14：無盡模式 (Endless Mode) 與最高擊殺榜** `[COMPLETED]`
+  - 擊敗關底 Boss 後，勝利結算面板提供「進入無盡深淵」選項（先結算通關獎勵與解鎖，再回復 50% HP 並保留構築無縫續戰）。
+  - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 在無盡模式下每分鐘敵人血量以 `1.45^min` 指數上升、移速與刷怪上限遞增，且每 60 秒降臨強化版 Boss。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 記錄並顯示 Top 5 最高擊殺榜（擊殺數、存活時間、使用角色、關卡）。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M15：中後期經驗曲線調優、自動升級模式 (`C` 鍵) 與專武無雙動畫** `[COMPLETED]`
+  - **經驗曲線調優** ([UpgradeSystem.ts](file:///d:/Repositories/game-musou/src/systems/UpgradeSystem.ts))：`Lv.1–6` 維持快節奏，超過 `Lv.6` 後採高階多項式成長 (`235 + over*88 + over^1.88 * 26`) 防止中後期連升過快。
+  - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
+  - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。

@@ -16,6 +16,7 @@ export class LobbyModal {
   private readonly stageListEl = document.getElementById('lobby-stages')!;
   private readonly diffBarEl = document.getElementById('lobby-diffs')!;
   private readonly talentListEl = document.getElementById('lobby-talents')!;
+  private readonly leaderboardEl = document.getElementById('lobby-leaderboard')!;
   private readonly startBtn = document.getElementById('btn-start-stage')!;
 
   private selectedStageId = '';
@@ -201,6 +202,25 @@ export class LobbyModal {
         this.render();
       });
       this.talentListEl.appendChild(row);
+    }
+
+    // 4. Render Endless Leaderboard
+    if (save.endlessRecords.length === 0) {
+      this.leaderboardEl.innerHTML =
+        '<div style="color:#6b7280;text-align:center">尚無無盡深淵紀錄（通關任一關卡後即可挑戰）</div>';
+    } else {
+      this.leaderboardEl.innerHTML = save.endlessRecords
+        .map((rec, i) => {
+          const min = String(Math.floor(rec.timeSec / 60)).padStart(2, '0');
+          const sec = String(rec.timeSec % 60).padStart(2, '0');
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.06)">
+              <span><strong style="color:#fde047">#${i + 1}</strong> ${rec.charName} ・ ${rec.stageName}</span>
+              <span style="color:#fca5a5"><strong>${rec.kills.toLocaleString()}</strong> 殺 (${min}:${sec})</span>
+            </div>
+          `;
+        })
+        .join('');
     }
   }
 }

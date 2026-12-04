@@ -52,9 +52,10 @@ export interface MapObstacle {
 }
 
 export function isObstacleBlockingMove(obs: MapObstacle): boolean {
+  if (obs.kind === 'pit') return false;
   if (obs.blocksMovement !== undefined) return obs.blocksMovement;
   const k = obs.kind ?? 'pillar';
-  return k === 'pillar' || k === 'pit' || k === 'barrel';
+  return k === 'pillar' || k === 'barrel';
 }
 
 export function isObstacleBlockingProj(obs: MapObstacle): boolean {

@@ -168,7 +168,7 @@ export function createMapCanvasEditor(
   const kindSel = document.createElement('select');
   kindSel.innerHTML = `
     <option value="pillar">石柱 (擋人 + 擋子彈)</option>
-    <option value="pit">水池 (僅擋人，子彈可過)</option>
+    <option value="pit">水池 (可過，移速1/3+冷卻無雙)</option>
     <option value="barrel">炸藥桶 (擋人+擋子彈，打爆 AOE)</option>
     <option value="poison_swamp">毒沼澤 (可過，減速+中毒扣血)</option>
     <option value="spikes">尖刺地 (可過，高頻穿刺+擊退)</option>

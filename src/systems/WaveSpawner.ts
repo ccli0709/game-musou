@@ -25,12 +25,18 @@ export class WaveSpawner {
   private bossJumpCd = 4.0;
   private bossWasAirborne = false;
   private triggeredBoss = false;
+  private nextEndlessBossSec = Infinity;
 
   reset(): void {
     this.spawnTimer = 0;
     this.bossJumpCd = 4.0;
     this.bossWasAirborne = false;
     this.triggeredBoss = false;
+    this.nextEndlessBossSec = Infinity;
+  }
+
+  enterEndless(elapsed: number): void {
+    this.nextEndlessBossSec = elapsed + 60;
   }
 
   /**
@@ -51,6 +57,8 @@ export class WaveSpawner {
     stage: StageConfig,
     difficulty: DifficultyConfig,
     content: GameContentBundle,
+    isEndless = false,
+    endlessStartSec = 0,
   ): boolean {
     let bossSpawnedNow = false;
     const curve = stage.waveCurve;
@@ -62,17 +70,24 @@ export class WaveSpawner {
       }
     }
 
-    const totalHpScale = stage.hpScale * difficulty.hpMult;
-    const totalSpdScale = stage.speedScale * difficulty.speedMult;
+    const endlessMin = isEndless ? Math.max(0, (elapsed - endlessStartSec) / 60) : 0;
+    const endlessHpMult = isEndless ? Math.pow(1.45, endlessMin) : 1;
+    const endlessSpdMult = isEndless ? 1 + Math.min(0.8, endlessMin * 0.08) : 1;
+
+    const totalHpScale = stage.hpScale * difficulty.hpMult * endlessHpMult;
+    const totalSpdScale = stage.speedScale * difficulty.speedMult * endlessSpdMult;
+    const targetCap = isEndless ? Math.min(3400, Math.round(2200 + endlessMin * 250)) : phase.targetCount;
+    const batchCap = isEndless ? Math.round(phase.batchSize * (1 + endlessMin * 0.2)) : phase.batchSize;
+    const interval = isEndless ? Math.max(0.22, phase.spawnInterval * 0.75) : phase.spawnInterval;
 
     const minR = Math.max(viewW, viewH) * 0.56;
     const maxR = minR + 240;
 
-    // 1. Regular wave spawning driven by Stage waveCurve
+    // 1. Regular wave spawning driven by Stage waveCurve (+ Endless scaling)
     this.spawnTimer -= dt;
-    if (this.spawnTimer <= 0 && enemies.count < phase.targetCount) {
-      this.spawnTimer = phase.spawnInterval;
-      const toSpawn = Math.min(phase.batchSize, phase.targetCount - enemies.count);
+    if (this.spawnTimer <= 0 && enemies.count < targetCap) {
+      this.spawnTimer = interval;
+      const toSpawn = Math.min(batchCap, targetCap - enemies.count);
 
       for (let i = 0; i < toSpawn; i++) {
         if (enemies.count >= MAX_ENEMIES) break;
@@ -112,10 +127,16 @@ export class WaveSpawner {
       }
     }
 
-    // 2. Stage Boss spawn
-    if (!this.triggeredBoss && elapsed >= stage.bossSpawnSec) {
-      this.triggeredBoss = true;
-      bossSpawnedNow = true;
+    // 2. Stage Boss spawn (and periodic Endless Boss every 60s)
+    const shouldSpawnEndlessBoss = isEndless && elapsed >= this.nextEndlessBossSec;
+    if ((!this.triggeredBoss && elapsed >= stage.bossSpawnSec) || shouldSpawnEndlessBoss) {
+      if (!this.triggeredBoss) {
+        this.triggeredBoss = true;
+        bossSpawnedNow = true;
+      }
+      if (shouldSpawnEndlessBoss) {
+        this.nextEndlessBossSec += 60;
+      }
       const bossCfg = content.enemyById[stage.bossId];
       const angle = prng.next() * Math.PI * 2;
       enemies.spawn({

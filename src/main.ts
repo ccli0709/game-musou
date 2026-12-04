@@ -7,6 +7,7 @@ import {
   DIFFICULTY_MAP,
   DifficultyTier,
   loadMetaSave,
+  recordEndlessScore,
   saveMetaSave,
 } from './core/MetaSave.ts';
 import { PRNG } from './core/PRNG.ts';
@@ -30,7 +31,11 @@ import { EventRunner } from './systems/EventRunner.ts';
 import { HazardSystem } from './systems/HazardSystem.ts';
 import { PlayerState, updateMovementSystem } from './systems/MovementSystem.ts';
 import { updatePickupSystem } from './systems/PickupSystem.ts';
-import { calcNextLevelXp, rollUpgradeChoices } from './systems/UpgradeSystem.ts';
+import {
+  calcNextLevelXp,
+  pickAutoUpgrade,
+  rollUpgradeChoices,
+} from './systems/UpgradeSystem.ts';
 import { BossHudInfo, WaveSpawner } from './systems/WaveSpawner.ts';
 import { WeaponSystem } from './systems/WeaponSystem.ts';
 import { HudOverlay } from './ui/HudOverlay.ts';
@@ -89,6 +94,8 @@ async function bootstrap(): Promise<void> {
   const endTitleEl = document.getElementById('end-title')!;
   const gameOverStats = document.getElementById('gameover-stats')!;
   const dpsBreakdownEl = document.getElementById('dps-breakdown')!;
+  const endlessBtn = document.getElementById('btn-enter-endless')!;
+  const endlessBadgeEl = document.getElementById('stat-endless')!;
   const muteBtn = document.getElementById('btn-mute')!;
   const eventToast = document.getElementById('event-toast')!;
 
@@ -131,6 +138,8 @@ async function bootstrap(): Promise<void> {
   let camX = 0;
   let camY = 0;
   let elapsed = 0;
+  let isEndless = false;
+  let endlessStartElapsed = 0;
   const bossInfo: BossHudInfo = { active: false, hp: 0, maxHp: 0 };
   const feedback: CombatFeedback = { shake: 0 };
 
@@ -160,10 +169,30 @@ async function bootstrap(): Promise<void> {
   };
   const pauseModal = new PauseModal(togglePause);
 
+  const toggleUpgradeSettings = (): void => {
+    if (phase === 'PLAYING') {
+      phase = 'LEVEL_UP';
+      levelUpModal.showSettings(
+        build.autoUpgradeMode,
+        (mode) => {
+          build.autoUpgradeMode = mode;
+        },
+        () => {
+          phase = 'PLAYING';
+        },
+      );
+    } else if (phase === 'LEVEL_UP' && levelUpModal.isOpen()) {
+      levelUpModal.hide();
+      phase = 'PLAYING';
+    }
+  };
+
   document.getElementById('btn-pause')?.addEventListener('click', togglePause);
+  document.getElementById('btn-upgrade-cfg')?.addEventListener('click', toggleUpgradeSettings);
   window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyM' && !e.repeat) toggleMute();
     else if (e.code === 'KeyQ' && !e.repeat) togglePause();
+    else if (e.code === 'KeyC' && !e.repeat) toggleUpgradeSettings();
   });
 
   const spawnDebugRing = (count: number): void => {
@@ -252,6 +281,9 @@ async function bootstrap(): Promise<void> {
     camX = 0;
     camY = 0;
     elapsed = 0;
+    isEndless = false;
+    endlessStartElapsed = 0;
+    endlessBadgeEl.style.display = 'none';
     bossInfo.active = false;
     feedback.shake = 0;
     toastTimer = 0;
@@ -303,6 +335,18 @@ async function bootstrap(): Promise<void> {
     .getElementById('btn-restart')
     ?.addEventListener('click', () => startStage(activeStage, activeDiff));
   document.getElementById('btn-back-lobby')?.addEventListener('click', openLobby);
+  endlessBtn.addEventListener('click', () => {
+    isEndless = true;
+    endlessStartElapsed = elapsed;
+    waveSpawner.enterEndless(elapsed);
+    player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.5));
+    player.invulnTimer = 1.5;
+    gameOverModal.classList.remove('open');
+    endlessBadgeEl.style.display = 'block';
+    endlessBadgeEl.textContent = '無盡深淵 x1.00';
+    phase = 'PLAYING';
+    showToast('🔥 已踏入無盡深淵！每分鐘敵軍強度指數上升！');
+  });
 
   window.addEventListener('resize', () => {
     renderer.resize(app.screen.width, app.screen.height);
@@ -333,14 +377,26 @@ async function bootstrap(): Promise<void> {
         list.push(activeDiff);
         metaSave.clearedDiffs[activeStage.id] = list;
       }
+    } else if (isEndless) {
+      recordEndlessScore(metaSave, {
+        kills: player.kills,
+        timeSec: Math.floor(elapsed),
+        stageName: activeStage.name,
+        charName: activeChar.name,
+      });
     }
     saveMetaSave(metaSave);
 
-    endTitleEl.textContent = victory ? '討伐成功 VICTORY!' : '戰敗結算';
-    endTitleEl.style.color = victory ? '#fde047' : '#f87171';
+    endlessBtn.style.display = victory && !isEndless ? 'inline-block' : 'none';
+    endTitleEl.textContent = victory
+      ? '討伐成功 VICTORY!'
+      : isEndless
+        ? '無盡深淵止步'
+        : '戰敗結算';
+    endTitleEl.style.color = victory ? '#fde047' : isEndless ? '#fb923c' : '#f87171';
     const min = String(Math.floor(elapsed / 60)).padStart(2, '0');
     const sec = String(Math.floor(elapsed % 60)).padStart(2, '0');
-    gameOverStats.textContent = `${activeStage.name} (${diffCfg.label}) ・ 存活 ${min}:${sec} ・ 擊殺 ${player.kills} ・ 獲得 ${earnedSouls} 魂晶`;
+    gameOverStats.textContent = `${activeStage.name} (${diffCfg.label}${isEndless ? '・無盡' : ''}) ・ 存活 ${min}:${sec} ・ 擊殺 ${player.kills} ・ 獲得 ${earnedSouls} 魂晶`;
     dpsBreakdownEl.innerHTML = renderDpsBarsHtml(build, elapsed);
     gameOverModal.classList.add('open');
   };
@@ -398,6 +454,7 @@ async function bootstrap(): Promise<void> {
       if (input.consumeMusou() && player.musou >= player.maxMusou) {
         musouBossKilled = triggerMusouBurst(
           player,
+          build,
           enemies,
           grid,
           projectiles,
@@ -407,7 +464,6 @@ async function bootstrap(): Promise<void> {
           sound,
           feedback,
           vfxParticles,
-          build.damageStats,
         );
         showToast('⚡ 無雙亂舞！！');
       }
@@ -434,6 +490,8 @@ async function bootstrap(): Promise<void> {
         activeStage,
         DIFFICULTY_MAP[activeDiff],
         content,
+        isEndless,
+        endlessStartElapsed,
       );
 
       const firedEvent = eventRunner.update(
@@ -528,11 +586,18 @@ async function bootstrap(): Promise<void> {
       feedback.shake = feedback.shake > 0.2 ? feedback.shake * 0.85 : 0;
 
       hud.updateFast(player, build, elapsed, bossInfo);
+      if (isEndless) {
+        const endlessMin = Math.max(0, (elapsed - endlessStartElapsed) / 60);
+        endlessBadgeEl.textContent = `無盡深淵 x${Math.pow(1.45, endlessMin).toFixed(2)}`;
+      }
 
-      if (bossKilled) {
+      if (bossKilled && !isEndless) {
         playStoryHook(activeStage.storyHooks?.onVictory, () => {
           showEndModal(true);
         });
+      } else if (bossKilled && isEndless) {
+        player.hp = Math.min(player.maxHp, player.hp + 35);
+        showToast('⚡ 擊敗深淵 Boss！回復 35 HP');
       } else if (player.hp <= 0) {
         showEndModal(false);
       } else if (bossSpawnedNow) {
@@ -543,15 +608,31 @@ async function bootstrap(): Promise<void> {
         build.xp -= build.nextLevelXp;
         build.level++;
         build.nextLevelXp = calcNextLevelXp(build.level);
-        phase = 'LEVEL_UP';
         sound.play('levelUp');
         const choices = rollUpgradeChoices(build, prng);
-        levelUpModal.show(choices, (picked) => {
+
+        if (build.autoUpgradeMode !== 'manual') {
+          const picked = pickAutoUpgrade(choices, build.autoUpgradeMode, prng);
           picked.apply(build, player);
           hud.updateBuildSummary(build);
           hud.updateFast(player, build, elapsed, bossInfo);
-          phase = 'PLAYING';
-        });
+          showToast(`✨ 自動升級：${picked.title} (${picked.levelLabel})`);
+        } else {
+          phase = 'LEVEL_UP';
+          levelUpModal.show(
+            choices,
+            build.autoUpgradeMode,
+            (picked) => {
+              picked.apply(build, player);
+              hud.updateBuildSummary(build);
+              hud.updateFast(player, build, elapsed, bossInfo);
+              phase = 'PLAYING';
+            },
+            (newMode) => {
+              build.autoUpgradeMode = newMode;
+            },
+          );
+        }
       }
 
       simAccumMs += performance.now() - t0;

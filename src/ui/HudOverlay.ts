@@ -36,7 +36,9 @@ export class HudOverlay {
     const mPct = Math.max(0, Math.min(100, (player.musou / player.maxMusou) * 100));
     this.musouFillEl.style.width = `${mPct.toFixed(1)}%`;
     this.musouEl.textContent =
-      player.musou >= player.maxMusou ? 'READY!' : `${player.musou}/${player.maxMusou}`;
+      player.musou >= player.maxMusou
+        ? 'READY!'
+        : `${Math.floor(player.musou)}/${player.maxMusou}`;
     this.dashEl.textContent =
       player.dashCooldown <= 0 ? 'READY' : `${player.dashCooldown.toFixed(1)}s`;
 

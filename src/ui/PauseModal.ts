@@ -23,7 +23,7 @@ import { PlayerState } from '../systems/MovementSystem.ts';
 
 const OBSTACLE_INFO: Record<MapObstacleKind, { name: string; desc: string; color: string }> = {
   pillar: { name: '石柱', desc: '阻擋移動與低空投射物（可掩護躲法師彈幕 / 撞暈衝鋒怪）', color: '#94a3b8' },
-  pit: { name: '深水池', desc: '僅阻擋移動，投射物可越過', color: '#38bdf8' },
+  pit: { name: '深水池', desc: '可通過；移速降至 1/3，無雙衰減 3 倍（滿槽觸水變 80%）', color: '#38bdf8' },
   barrel: { name: '炸藥桶', desc: '擋人擋彈；打爆點燃引線後 1s 持續爆破（敵我皆傷），8s 後重生', color: '#f87171' },
   poison_swamp: { name: '毒沼澤', desc: '可通過；移速 -30% 並持續中毒扣血（敵我皆傷，衝刺免疫）', color: '#a3e635' },
   spikes: { name: '尖刺地', desc: '可通過；高頻穿刺傷害與微幅擊退（敵我皆傷，衝刺免疫）', color: '#fca5a5' },

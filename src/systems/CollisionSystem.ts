@@ -1,5 +1,5 @@
 import { SoundBank } from '../audio/SoundBank.ts';
-import { DMG_SRC_MUSOU } from '../core/GameState.ts';
+import { DMG_SRC_MUSOU, PlayerBuild } from '../core/GameState.ts';
 import { PRNG } from '../core/PRNG.ts';
 import { MapConfig, MapObstacle } from '../data/types.ts';
 import { DamageTextPool } from '../ecs/DamageTextPool.ts';
@@ -115,6 +115,7 @@ function handleEnemyDeath(
  */
 export function triggerMusouBurst(
   player: PlayerState,
+  build: PlayerBuild,
   enemies: EnemyPool,
   grid: SpatialHashGrid,
   projectiles: ProjectilePool,
@@ -124,8 +125,8 @@ export function triggerMusouBurst(
   sound: SoundBank,
   feedback: CombatFeedback,
   vfx?: VfxParticlePool,
-  damageStats?: Float64Array,
 ): boolean {
+  const damageStats = build.damageStats;
   if (player.musou < player.maxMusou) return false;
   player.musou = 0;
   player.slowMoTimer = 0.42;
@@ -150,6 +151,115 @@ export function triggerMusouBurst(
     pierce: 0,
   });
   vfx?.emitBurst(VFX_FIRE, player.x, player.y, 16, 24);
+
+  // Character signature weapon frenzy animation!
+  const sig = build.startWeapon;
+  const sigDmgMult = build.damageMult;
+  if (sig === 'whip') {
+    // 8-way giant slash waves
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      projectiles.spawn({
+        kind: PROJ_KIND_SLASH,
+        x: player.x + Math.cos(a) * 90,
+        y: player.y + Math.sin(a) * 90,
+        z: 18,
+        vx: Math.cos(a) * 320,
+        vy: Math.sin(a) * 320,
+        vz: 0,
+        damage: 90 * sigDmgMult,
+        radius: 85 * build.areaMult,
+        ttl: 0.3,
+        pierce: -1,
+        rotation: a,
+        hitCooldown: 0.3,
+        sourceId: DMG_SRC_MUSOU,
+      });
+    }
+  } else if (sig === 'bomb') {
+    // 8-way radial carpet bombing
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      const dist = 160 + (k % 2) * 80;
+      const flightTime = 0.48;
+      projectiles.spawn({
+        kind: PROJ_KIND_BOMB,
+        x: player.x,
+        y: player.y,
+        z: 22,
+        vx: (Math.cos(a) * dist) / flightTime,
+        vy: (Math.sin(a) * dist) / flightTime,
+        vz: 0.5 * GRAVITY * flightTime - 22 / flightTime,
+        damage: 110 * sigDmgMult,
+        radius: 16,
+        aoeRadius: 145 * build.areaMult,
+        ttl: flightTime + 0.1,
+        pierce: 1,
+        sourceId: DMG_SRC_MUSOU,
+      });
+    }
+  } else if (sig === 'lightning') {
+    // 14 dense lightning pillars encircling the player
+    sound.play('lightning');
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2;
+      const dist = 100 + (k % 3) * 110;
+      projectiles.spawn({
+        kind: PROJ_KIND_LIGHTNING_VFX,
+        x: player.x + Math.cos(a) * dist,
+        y: player.y + Math.sin(a) * dist,
+        z: 0,
+        vx: 0,
+        vy: 0,
+        vz: 0,
+        damage: 0,
+        radius: 95,
+        ttl: 0.36,
+        pierce: 0,
+      });
+    }
+  } else if (sig === 'knife') {
+    // 24-way phantom blade nova
+    for (let k = 0; k < 24; k++) {
+      const a = (k / 24) * Math.PI * 2;
+      projectiles.spawn({
+        kind: PROJ_KIND_KNIFE,
+        x: player.x,
+        y: player.y,
+        z: 14,
+        vx: Math.cos(a) * 760,
+        vy: Math.sin(a) * 760,
+        vz: 0,
+        damage: 75 * sigDmgMult,
+        radius: 15 * build.areaMult,
+        ttl: 0.85,
+        pierce: 5,
+        rotation: a,
+        sourceId: DMG_SRC_MUSOU,
+      });
+    }
+  } else {
+    // Orbit / Boomerang: 12-way giant spinning scythes
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      projectiles.spawn({
+        kind: PROJ_KIND_BOOMERANG,
+        x: player.x,
+        y: player.y,
+        z: 14,
+        vx: Math.cos(a) * 560,
+        vy: Math.sin(a) * 560,
+        vz: 0,
+        damage: 85 * sigDmgMult,
+        radius: 26 * build.areaMult,
+        aoeRadius: a,
+        ttl: 1.6,
+        pierce: -1,
+        hitCooldown: 0.2,
+        sourceId: DMG_SRC_MUSOU,
+      });
+    }
+  }
 
   const hits = grid.queryRadius(player.x, player.y, radius, enemies.x, enemies.y, HIT_QUERY_BUF);
   let deadCount = 0;

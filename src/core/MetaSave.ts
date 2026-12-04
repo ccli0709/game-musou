@@ -34,6 +34,13 @@ export const META_TALENTS: MetaTalentDef[] = [
   { id: 'magnet', name: '靈脈磁場', desc: '初始拾取半徑 +15% / 級', maxLevel: 5, baseCost: 45, costStep: 40 },
 ];
 
+export interface EndlessRecord {
+  kills: number;
+  timeSec: number;
+  stageName: string;
+  charName: string;
+}
+
 export interface MetaSaveData {
   souls: number;
   unlockedOrder: number;
@@ -41,6 +48,7 @@ export interface MetaSaveData {
   talents: Record<MetaTalentId, number>;
   unlockedCharacters: string[];
   selectedCharacterId: string;
+  endlessRecords: EndlessRecord[];
 }
 
 const SAVE_KEY = 'musou_save_v1';
@@ -63,6 +71,7 @@ export function loadMetaSave(): MetaSaveData {
         },
         unlockedCharacters: parsed.unlockedCharacters ?? ['kensei'],
         selectedCharacterId: parsed.selectedCharacterId ?? 'kensei',
+        endlessRecords: Array.isArray(parsed.endlessRecords) ? parsed.endlessRecords : [],
       };
     }
   } catch {
@@ -76,7 +85,20 @@ export function loadMetaSave(): MetaSaveData {
     talents: { might: 0, vitality: 0, swift: 0, greed: 0, magnet: 0 },
     unlockedCharacters: ['kensei'],
     selectedCharacterId: 'kensei',
+    endlessRecords: [],
   };
+}
+
+export function recordEndlessScore(
+  save: MetaSaveData,
+  entry: EndlessRecord,
+): void {
+  save.endlessRecords.push(entry);
+  save.endlessRecords.sort((a, b) => b.kills - a.kills || b.timeSec - a.timeSec);
+  if (save.endlessRecords.length > 5) {
+    save.endlessRecords.length = 5;
+  }
+  saveMetaSave(save);
 }
 
 export function saveMetaSave(data: MetaSaveData): void {

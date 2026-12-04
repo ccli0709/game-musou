@@ -30,6 +30,8 @@ export const WEAPON_ID_TO_SRC: Record<WeaponId, number> = {
   boomerang: DMG_SRC_BOOMERANG,
 };
 
+export type AutoUpgradeMode = 'manual' | 'random' | 'smart';
+
 export interface PlayerBuild {
   level: number;
   xp: number;
@@ -42,6 +44,8 @@ export interface PlayerBuild {
   xpMult: number;
   barrelDamageMult: number;
   dashSlash: boolean;
+  startWeapon: WeaponId;
+  autoUpgradeMode: AutoUpgradeMode;
   baseDamageMult: number;
   baseCooldownMult: number;
   baseAreaMult: number;
@@ -86,6 +90,8 @@ export function createInitialBuild(
     xpMult: 1 + (char?.xpBonus ?? 0),
     barrelDamageMult: char?.barrelDamageMult ?? 1,
     dashSlash: char?.dashSlash ?? false,
+    startWeapon: char?.startWeapon ?? 'knife',
+    autoUpgradeMode: 'manual',
     baseDamageMult,
     baseCooldownMult,
     baseAreaMult,

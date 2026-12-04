@@ -350,7 +350,7 @@ export function generateRandomMaps(count: number): MapConfig[] {
           y,
           radius: kind === 'barrel' ? 24 : kind === 'pillar' ? randInt(32, 44) : randInt(40, 56),
           kind,
-          blocksMovement: kind === 'pillar' || kind === 'pit' || kind === 'barrel',
+          blocksMovement: kind === 'pillar' || kind === 'barrel',
           blocksProjectiles: kind === 'pillar' || kind === 'barrel',
         });
         break;
