@@ -10,6 +10,9 @@ export class HudOverlay {
   private readonly killsEl = document.getElementById('stat-kills')!;
   private readonly hpEl = document.getElementById('stat-hp')!;
   private readonly hpFillEl = document.getElementById('hp-bar-fill')!;
+  private readonly musouFillEl = document.getElementById('musou-bar-fill')!;
+  private readonly dashEl = document.getElementById('stat-dash')!;
+  private readonly musouEl = document.getElementById('stat-musou')!;
   private readonly xpFillEl = document.getElementById('xp-bar-fill')!;
   private readonly levelEl = document.getElementById('stat-level')!;
   private readonly timerEl = document.getElementById('stat-timer')!;
@@ -29,6 +32,13 @@ export class HudOverlay {
     this.hpFillEl.style.width = `${hpPct.toFixed(1)}%`;
     this.hpEl.textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
     this.killsEl.textContent = String(player.kills);
+
+    const mPct = Math.max(0, Math.min(100, (player.musou / player.maxMusou) * 100));
+    this.musouFillEl.style.width = `${mPct.toFixed(1)}%`;
+    this.musouEl.textContent =
+      player.musou >= player.maxMusou ? 'READY!' : `${player.musou}/${player.maxMusou}`;
+    this.dashEl.textContent =
+      player.dashCooldown <= 0 ? 'READY' : `${player.dashCooldown.toFixed(1)}s`;
 
     const xpPct = Math.max(0, Math.min(100, (build.xp / build.nextLevelXp) * 100));
     this.xpFillEl.style.width = `${xpPct.toFixed(1)}%`;

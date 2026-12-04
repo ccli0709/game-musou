@@ -5,7 +5,8 @@
 export class InputManager {
   public moveX = 0;
   public moveY = 0;
-  public burstPressed = false;
+  public dashPressed = false;
+  public musouPressed = false;
 
   private readonly keys = new Set<string>();
   private dragActive = false;
@@ -69,16 +70,26 @@ export class InputManager {
     this.moveY = 0;
   }
 
-  consumeBurst(): boolean {
-    if (!this.burstPressed) return false;
-    this.burstPressed = false;
+  consumeDash(): boolean {
+    if (!this.dashPressed) return false;
+    this.dashPressed = false;
+    return true;
+  }
+
+  consumeMusou(): boolean {
+    if (!this.musouPressed) return false;
+    this.musouPressed = false;
     return true;
   }
 
   private readonly onKeyDown = (e: KeyboardEvent): void => {
     this.keys.add(e.code);
-    if (e.code === 'Space' && !e.repeat) {
-      this.burstPressed = true;
+    if (!e.repeat) {
+      if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+        this.dashPressed = true;
+      } else if (e.code === 'KeyE') {
+        this.musouPressed = true;
+      }
     }
   };
 

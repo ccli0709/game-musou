@@ -21,7 +21,11 @@ import { loadGameAtlas } from './render/AtlasLoader.ts';
 import { BatchRenderer } from './render/BatchRenderer.ts';
 import { DamageTextRenderer } from './render/DamageTextRenderer.ts';
 import { SpatialHashGrid } from './spatial/SpatialHashGrid.ts';
-import { CombatFeedback, updateCollisionSystem } from './systems/CollisionSystem.ts';
+import {
+  CombatFeedback,
+  triggerMusouBurst,
+  updateCollisionSystem,
+} from './systems/CollisionSystem.ts';
 import { EventRunner } from './systems/EventRunner.ts';
 import { HazardSystem } from './systems/HazardSystem.ts';
 import { PlayerState, updateMovementSystem } from './systems/MovementSystem.ts';
@@ -105,6 +109,13 @@ async function bootstrap(): Promise<void> {
     maxHp: 100,
     invulnTimer: 0,
     kills: 0,
+    dashTimer: 0,
+    dashCooldown: 0,
+    dashDx: 1,
+    dashDy: 0,
+    musou: 0,
+    maxMusou: 100,
+    slowMoTimer: 0,
   };
 
   let activeStage: StageConfig = content.stages[0];
@@ -197,6 +208,10 @@ async function bootstrap(): Promise<void> {
     player.maxHp = maxHp;
     player.invulnTimer = 0;
     player.kills = 0;
+    player.dashTimer = 0;
+    player.dashCooldown = 0;
+    player.musou = 0;
+    player.slowMoTimer = 0;
 
     camX = 0;
     camY = 0;
@@ -302,12 +317,49 @@ async function bootstrap(): Promise<void> {
 
       const t0 = performance.now();
       input.sample();
-      if (input.consumeBurst()) {
-        spawnDebugRing(500);
+
+      // Dash (Space / Shift)
+      if (input.consumeDash() && player.dashCooldown <= 0 && player.dashTimer <= 0) {
+        player.dashTimer = 0.22;
+        player.dashCooldown = 1.4;
+        player.invulnTimer = Math.max(player.invulnTimer, 0.25);
+        if (input.moveX !== 0 || input.moveY !== 0) {
+          player.dashDx = input.moveX;
+          player.dashDy = input.moveY;
+        } else {
+          player.dashDx = player.facingLeft ? -1 : 1;
+          player.dashDy = 0;
+        }
+        sound.play('lightning');
+      }
+
+      // Musou Burst (E)
+      let musouBossKilled = false;
+      if (input.consumeMusou() && player.musou >= player.maxMusou) {
+        musouBossKilled = triggerMusouBurst(
+          player,
+          enemies,
+          grid,
+          projectiles,
+          pickups,
+          damageTexts,
+          prng,
+          sound,
+          feedback,
+          vfxParticles,
+        );
+        showToast('⚡ 無雙亂舞！！');
+      }
+
+      // Apply slow-motion time scale during Musou Burst
+      let simDt = dt;
+      if (player.slowMoTimer > 0) {
+        player.slowMoTimer = Math.max(0, player.slowMoTimer - dt);
+        simDt = dt * 0.28;
       }
 
       const bossSpawnedNow = waveSpawner.update(
-        dt,
+        simDt,
         elapsed,
         app.screen.width,
         app.screen.height,
@@ -339,7 +391,7 @@ async function bootstrap(): Promise<void> {
       }
 
       const hazardBossKilled = hazardSystem.update(
-        dt,
+        simDt,
         elapsed,
         activeMap,
         player,
@@ -353,18 +405,21 @@ async function bootstrap(): Promise<void> {
         vfxParticles,
       );
 
-      updateMovementSystem(
-        dt,
-        player,
-        input.moveX,
-        input.moveY,
+      updateMovementSystem(simDt, player, input.moveX, input.moveY, enemies, grid, {
+        map: activeMap,
+        hazard: hazardSystem,
+        projectiles,
         enemies,
+        pickups,
+        texts: damageTexts,
+        prng,
+        sound,
+        feedback,
+        vfx: vfxParticles,
         grid,
-        activeMap,
-        hazardSystem,
-      );
+      });
       weaponSystem.update(
-        dt,
+        simDt,
         player,
         build,
         enemies,
@@ -377,7 +432,7 @@ async function bootstrap(): Promise<void> {
       );
       const bossKilled =
         updateCollisionSystem(
-          dt,
+          simDt,
           player,
           enemies,
           grid,
@@ -390,17 +445,19 @@ async function bootstrap(): Promise<void> {
           activeMap,
           hazardSystem,
           vfxParticles,
-        ) || hazardBossKilled;
-      damageTexts.update(dt);
-      vfxParticles.update(dt);
+        ) ||
+        hazardBossKilled ||
+        musouBossKilled;
+      damageTexts.update(simDt);
+      vfxParticles.update(simDt);
 
-      const xpGained = updatePickupSystem(dt, player, build.pickupRadius, pickups);
+      const xpGained = updatePickupSystem(simDt, player, build.pickupRadius, pickups);
       if (xpGained > 0) {
         build.xp += xpGained;
         sound.play('gem');
       }
 
-      elapsed += dt;
+      elapsed += simDt;
       camX += (player.x - camX) * 0.14;
       camY += (player.y - camY) * 0.14;
       feedback.shake = feedback.shake > 0.2 ? feedback.shake * 0.85 : 0;

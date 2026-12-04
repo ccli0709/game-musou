@@ -61,6 +61,7 @@ export async function loadGameAtlas(manifestUrl?: string): Promise<GameAtlas> {
         explosion: tex('vfx_explosion', fallback.projectiles.explosion),
         slash: tex('vfx_slash', fallback.projectiles.slash),
         lightning: tex('vfx_lightning', fallback.projectiles.lightning),
+        enemyOrb: tex('proj_enemy_orb', fallback.projectiles.enemyOrb),
       },
       pickups: {
         gems: [

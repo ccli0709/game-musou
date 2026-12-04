@@ -263,6 +263,7 @@ export class WeaponSystem {
             pickups.spawnXp(enemies.x[idx], enemies.y[idx], xp);
             enemies.removeAt(idx);
             player.kills++;
+            player.musou = Math.min(player.maxMusou, player.musou + 1);
           }
           grid.rebuild(enemies.x, enemies.y, enemies.count);
         }

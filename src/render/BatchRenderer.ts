@@ -10,6 +10,8 @@ import { MapConfig } from '../data/types.ts';
 import { HazardSystem } from '../systems/HazardSystem.ts';
 import { createFloorTextureCanvas } from './FloorGenerator.ts';
 import {
+  ENEMY_AI_CHARGER,
+  ENEMY_AI_RANGED,
   ENEMY_FLAG_BOSS,
   ENEMY_FLAG_ELITE,
   ENEMY_FLAG_FACING_LEFT,
@@ -26,6 +28,7 @@ import {
   MAX_PROJECTILES,
   PROJ_KIND_BOMB,
   PROJ_KIND_BOOMERANG,
+  PROJ_KIND_ENEMY_ORB,
   PROJ_KIND_EXPLOSION_VFX,
   PROJ_KIND_LIGHTNING_VFX,
   PROJ_KIND_ORBIT,
@@ -356,7 +359,7 @@ export class BatchRenderer {
     this.dynamicDecorGraphics.x = this.decorGraphics.x;
     this.dynamicDecorGraphics.y = this.decorGraphics.y;
 
-    this.renderDynamicHazards(elapsed, map, hazard);
+    this.renderDynamicHazards(elapsed, enemies, map, hazard);
 
     // 1. Frustum Cull & Bucket Assignment
     const minSx = -CULL_PADDING;
@@ -471,7 +474,16 @@ export class BatchRenderer {
         ep.scaleX = (facingLeft ? -1 : 1) * sizeMult;
         ep.scaleY = sizeMult;
         ep.alpha = 1;
-        ep.tint = isElite && eflash[idx] <= 0 ? 0xfef08a : 0xffffff;
+        const aiKind = enemies.aiKind[idx];
+        const aiState = enemies.aiState[idx];
+        if (eflash[idx] <= 0) {
+          if (isElite) ep.tint = 0xfef08a;
+          else if (aiKind === ENEMY_AI_CHARGER) ep.tint = aiState === 3 ? 0x94a3b8 : 0xfb923c;
+          else if (aiKind === ENEMY_AI_RANGED) ep.tint = 0xc084fc;
+          else ep.tint = 0xffffff;
+        } else {
+          ep.tint = 0xffffff;
+        }
 
         if (eflash[idx] > 0) {
           ep.texture = this.atlas.enemies.flash;
@@ -590,6 +602,11 @@ export class BatchRenderer {
         pp.scaleX = 1.1;
         pp.scaleY = 1.1;
         pp.alpha = 1;
+      } else if (kind === PROJ_KIND_ENEMY_ORB) {
+        pp.texture = this.atlas.projectiles.enemyOrb;
+        pp.scaleX = 1.25;
+        pp.scaleY = 1.25;
+        pp.alpha = 1;
       } else {
         pp.texture = this.atlas.projectiles.knife;
         pp.scaleX = 1.15;
@@ -654,11 +671,28 @@ export class BatchRenderer {
 
   private renderDynamicHazards(
     elapsed: number,
+    enemies: EnemyPool,
     map?: MapConfig,
     hazard?: HazardSystem,
   ): void {
     const dg = this.dynamicDecorGraphics;
     dg.clear();
+
+    // Charger telegraph red lines & stun indicators
+    for (let i = 0; i < enemies.count; i++) {
+      if (enemies.aiKind[i] !== ENEMY_AI_CHARGER) continue;
+      const state = enemies.aiState[i];
+      if (state === 1) {
+        const sx = enemies.x[i];
+        const sy = enemies.y[i] * PERSPECTIVE_Y_SCALE;
+        const ex = sx + enemies.chargeDx[i] * 240;
+        const ey = sy + enemies.chargeDy[i] * 240 * PERSPECTIVE_Y_SCALE;
+        dg.moveTo(sx, sy);
+        dg.lineTo(ex, ey);
+        dg.stroke({ color: 0xef4444, width: 4, alpha: 0.75 });
+      }
+    }
+
     if (!map || map.obstacles.length === 0) return;
 
     const erupting = HazardSystem.isLavaErupting(elapsed);

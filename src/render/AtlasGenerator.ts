@@ -20,6 +20,7 @@ export interface GameAtlas {
     slash: Texture;
     lightning: Texture;
     boomerang: Texture;
+    enemyOrb: Texture;
   };
   pickups: {
     gems: [Texture, Texture, Texture];
@@ -193,6 +194,22 @@ export function createGrayboxAtlas(): GameAtlas {
   ctx.stroke();
   ctx.restore();
 
+  // 4: Enemy Ranged Orb (96, 320)
+  ctx.save();
+  ctx.translate(108, 332);
+  ctx.fillStyle = '#f43f5e';
+  ctx.strokeStyle = '#fecdd3';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(0, 0, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
   // Row y=352: VFX (64x64)
   // Explosion ring at (0, 352)
   const expGrad = ctx.createRadialGradient(32, 384, 4, 32, 384, 30);
@@ -359,6 +376,7 @@ export function createGrayboxAtlas(): GameAtlas {
       explosion: sub(0, 352, 64, 64),
       slash: sub(64, 352, 64, 64),
       lightning: sub(128, 352, 32, 64),
+      enemyOrb: sub(96, 320, 24, 24),
     },
     pickups: {
       gems: [sub(0, 424, 24, 24), sub(24, 424, 24, 24), sub(48, 424, 24, 24)],

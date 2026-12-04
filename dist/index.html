@@ -101,6 +101,21 @@
         background: linear-gradient(90deg, #dc2626, #ef4444);
         transition: width 0.1s linear;
       }
+      #musou-bar-wrap {
+        margin-top: 4px;
+        width: 220px;
+        height: 8px;
+        background: #27272a;
+        border-radius: 99px;
+        overflow: hidden;
+        border: 1px solid rgba(250, 204, 21, 0.35);
+      }
+      #musou-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #ca8a04, #facc15, #fef08a);
+        transition: width 0.1s linear;
+      }
       #hud button {
         margin-top: 6px;
         margin-right: 6px;
@@ -450,7 +465,7 @@
         margin-top: 12px;
       }
     </style>
-    <script type="module" crossorigin src="/assets/game-xRkPoEjU.js"></script>
+    <script type="module" crossorigin src="/assets/game-CQeLmuz1.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/FloorGenerator-Cvd2FGIj.js">
   </head>
   <body>
@@ -496,6 +511,11 @@
         <span>Render: <strong id="stat-render">0.00</strong>ms</span>
       </div>
       <div id="hp-bar-wrap"><div id="hp-bar-fill"></div></div>
+      <div id="musou-bar-wrap"><div id="musou-bar-fill"></div></div>
+      <div class="row" style="margin-top:4px;font-size:11px;color:#cbd5e1">
+        <span>衝刺[Space]: <strong id="stat-dash" style="color:#7dd3fc">READY</strong></span>
+        <span>無雙[E]: <strong id="stat-musou" style="color:#fde047">0/100</strong></span>
+      </div>
       <div id="build-bar"></div>
       <div>
         <button id="btn-spawn-500">+500</button>

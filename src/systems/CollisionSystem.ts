@@ -15,6 +15,7 @@ import {
 import {
   PROJ_KIND_BOMB,
   PROJ_KIND_BOOMERANG,
+  PROJ_KIND_ENEMY_ORB,
   PROJ_KIND_EXPLOSION_VFX,
   PROJ_KIND_KNIFE,
   PROJ_KIND_LIGHTNING_VFX,
@@ -22,7 +23,7 @@ import {
   PROJ_KIND_SLASH,
   ProjectilePool,
 } from '../ecs/ProjectilePool.ts';
-import { VFX_BLOOD, VfxParticlePool } from '../ecs/VfxParticlePool.ts';
+import { VFX_BLOOD, VFX_FIRE, VfxParticlePool } from '../ecs/VfxParticlePool.ts';
 import { SpatialHashGrid } from '../spatial/SpatialHashGrid.ts';
 import { HazardSystem } from './HazardSystem.ts';
 import { GRAVITY, PlayerState } from './MovementSystem.ts';
@@ -98,7 +99,79 @@ function handleEnemyDeath(
 
   enemies.removeAt(idx);
   player.kills++;
+  player.musou = Math.min(player.maxMusou, player.musou + 1);
   return isBoss;
+}
+
+/**
+ * Unleashes Musou Burst: full-screen shockwave, slow-motion, Fake-Z launch, and heavy AOE damage.
+ */
+export function triggerMusouBurst(
+  player: PlayerState,
+  enemies: EnemyPool,
+  grid: SpatialHashGrid,
+  projectiles: ProjectilePool,
+  pickups: PickupPool,
+  texts: DamageTextPool,
+  prng: PRNG,
+  sound: SoundBank,
+  feedback: CombatFeedback,
+  vfx?: VfxParticlePool,
+): boolean {
+  if (player.musou < player.maxMusou) return false;
+  player.musou = 0;
+  player.slowMoTimer = 0.42;
+  player.invulnTimer = Math.max(player.invulnTimer, 0.8);
+
+  sound.play('bossSlam');
+  sound.play('explosion');
+  feedback.shake = 16;
+
+  const radius = 540;
+  projectiles.spawn({
+    kind: PROJ_KIND_EXPLOSION_VFX,
+    x: player.x,
+    y: player.y,
+    z: 0,
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    damage: 0,
+    radius,
+    ttl: 0.4,
+    pierce: 0,
+  });
+  vfx?.emitBurst(VFX_FIRE, player.x, player.y, 16, 24);
+
+  const hits = grid.queryRadius(player.x, player.y, radius, enemies.x, enemies.y, HIT_QUERY_BUF);
+  let deadCount = 0;
+  for (let k = 0; k < hits; k++) {
+    const eIdx = HIT_QUERY_BUF[k];
+    const dx = enemies.x[eIdx] - player.x;
+    const dy = enemies.y[eIdx] - player.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    if (
+      applyEnemyDamage(
+        eIdx,
+        320,
+        (dx / dist) * 420,
+        (dy / dist) * 420,
+        480,
+        enemies,
+        texts,
+        true,
+      )
+    ) {
+      DEAD_BUF[deadCount++] = eIdx;
+    }
+  }
+
+  let bossKilled = false;
+  if (deadCount > 0) {
+    bossKilled = flushDeadBuffer(deadCount, enemies, pickups, prng, player);
+    grid.rebuild(enemies.x, enemies.y, enemies.count);
+  }
+  return bossKilled;
 }
 
 function flushDeadBuffer(
@@ -380,6 +453,30 @@ export function updateCollisionSystem(
       }
       if (hits > 0) sound.play('hit');
 
+      p++;
+      continue;
+    }
+
+    if (kind === PROJ_KIND_ENEMY_ORB) {
+      const obsHit = findBlockingObstacle(px, py, projectiles.radius[p] * 0.6, obstacles, hazard);
+      if (obsHit !== -1) {
+        projectiles.removeAt(p);
+        continue;
+      }
+      if (player.invulnTimer <= 0) {
+        const dx = px - player.x;
+        const dy = py - player.y;
+        const hitR = projectiles.radius[p] + player.radius;
+        if (dx * dx + dy * dy <= hitR * hitR) {
+          player.hp = Math.max(0, player.hp - projectiles.damage[p]);
+          player.invulnTimer = 0.45;
+          sound.play('playerHit');
+          feedback.shake = Math.min(14, feedback.shake + 6);
+          vfx?.emitBurst(VFX_BLOOD, player.x, player.y, player.z, 5);
+          projectiles.removeAt(p);
+          continue;
+        }
+      }
       p++;
       continue;
     }

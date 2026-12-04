@@ -7,6 +7,7 @@ export const PROJ_KIND_ORBIT = 3;
 export const PROJ_KIND_SLASH = 4;
 export const PROJ_KIND_LIGHTNING_VFX = 5;
 export const PROJ_KIND_BOOMERANG = 6;
+export const PROJ_KIND_ENEMY_ORB = 7;
 
 export interface ProjectileSpawnParams {
   kind: number;
@@ -24,6 +25,7 @@ export interface ProjectileSpawnParams {
   rotation?: number;
   hitCooldown?: number;
   lifesteal?: number;
+  isEnemy?: boolean;
 }
 
 /**
@@ -51,6 +53,7 @@ export class ProjectilePool {
   public readonly lifesteal = new Float32Array(MAX_PROJECTILES);
   public readonly pierce = new Int16Array(MAX_PROJECTILES);
   public readonly lastHit = new Int32Array(MAX_PROJECTILES);
+  public readonly isEnemy = new Uint8Array(MAX_PROJECTILES);
 
   spawn(p: ProjectileSpawnParams): number {
     if (this.count >= MAX_PROJECTILES) return -1;
@@ -75,6 +78,7 @@ export class ProjectilePool {
     this.lifesteal[i] = p.lifesteal ?? 0;
     this.pierce[i] = p.pierce;
     this.lastHit[i] = -1;
+    this.isEnemy[i] = p.isEnemy ? 1 : 0;
 
     return i;
   }
@@ -102,6 +106,7 @@ export class ProjectilePool {
     this.lifesteal[i] = this.lifesteal[last];
     this.pierce[i] = this.pierce[last];
     this.lastHit[i] = this.lastHit[last];
+    this.isEnemy[i] = this.isEnemy[last];
   }
 
   clear(): void {

@@ -218,6 +218,7 @@ export class HazardSystem {
     let inSpikes = false;
     let inLava = false;
     let inHeal = false;
+    const isDashing = player.dashTimer > 0;
 
     for (let i = 0; i < obstacles.length; i++) {
       const obs = obstacles[i];
@@ -227,10 +228,12 @@ export class HazardSystem {
       const dy = player.y - obs.y;
       if (dx * dx + dy * dy <= obs.radius * obs.radius) {
         if (k === 'poison_swamp') {
-          inPoison = true;
-          speedMult *= 0.7;
+          if (!isDashing) {
+            inPoison = true;
+            speedMult *= 0.7;
+          }
         } else if (k === 'spikes') {
-          inSpikes = true;
+          if (!isDashing) inSpikes = true;
         } else if (k === 'ice') {
           onIce = true;
           speedMult *= 1.35;

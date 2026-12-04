@@ -4,6 +4,10 @@ export const ENEMY_FLAG_ELITE = 1 << 0;
 export const ENEMY_FLAG_BOSS = 1 << 1;
 export const ENEMY_FLAG_FACING_LEFT = 1 << 2;
 
+export const ENEMY_AI_PURSUE = 0;
+export const ENEMY_AI_CHARGER = 1;
+export const ENEMY_AI_RANGED = 2;
+
 export interface EnemySpawnParams {
   x: number;
   y: number;
@@ -14,6 +18,7 @@ export interface EnemySpawnParams {
   knockbackResist?: number;
   typeId: number;
   flags?: number;
+  aiKind?: number;
 }
 
 /**
@@ -41,6 +46,11 @@ export class EnemyPool {
 
   public readonly typeId = new Uint16Array(MAX_ENEMIES);
   public readonly flags = new Uint8Array(MAX_ENEMIES);
+  public readonly aiKind = new Uint8Array(MAX_ENEMIES);
+  public readonly aiState = new Uint8Array(MAX_ENEMIES);
+  public readonly aiTimer = new Float32Array(MAX_ENEMIES);
+  public readonly chargeDx = new Float32Array(MAX_ENEMIES);
+  public readonly chargeDy = new Float32Array(MAX_ENEMIES);
 
   spawn(params: EnemySpawnParams): number {
     if (this.count >= MAX_ENEMIES) return -1;
@@ -64,6 +74,11 @@ export class EnemyPool {
 
     this.typeId[i] = params.typeId;
     this.flags[i] = params.flags ?? 0;
+    this.aiKind[i] = params.aiKind ?? ENEMY_AI_PURSUE;
+    this.aiState[i] = 0;
+    this.aiTimer[i] = (params.aiKind ?? 0) === ENEMY_AI_RANGED ? 1.0 + (i % 10) * 0.12 : 0;
+    this.chargeDx[i] = 0;
+    this.chargeDy[i] = 0;
 
     return i;
   }
@@ -93,6 +108,11 @@ export class EnemyPool {
 
     this.typeId[i] = this.typeId[last];
     this.flags[i] = this.flags[last];
+    this.aiKind[i] = this.aiKind[last];
+    this.aiState[i] = this.aiState[last];
+    this.aiTimer[i] = this.aiTimer[last];
+    this.chargeDx[i] = this.chargeDx[last];
+    this.chargeDy[i] = this.chargeDy[last];
   }
 
   clear(): void {

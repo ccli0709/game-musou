@@ -3,6 +3,9 @@ import { DifficultyConfig } from '../core/MetaSave.ts';
 import { PRNG } from '../core/PRNG.ts';
 import { GameContentBundle, StageConfig } from '../data/types.ts';
 import {
+  ENEMY_AI_CHARGER,
+  ENEMY_AI_PURSUE,
+  ENEMY_AI_RANGED,
   ENEMY_FLAG_BOSS,
   EnemyPool,
   MAX_ENEMIES,
@@ -89,6 +92,13 @@ export class WaveSpawner {
         const radius = cfg?.radius ?? (typeId === 2 ? 15 : typeId === 1 ? 10 : 12);
         const kbResist = cfg?.knockbackResist ?? (typeId === 2 ? 0.55 : 0);
 
+        let aiKind = ENEMY_AI_PURSUE;
+        if (elapsed >= 12) {
+          const aiRoll = prng.next();
+          if (aiRoll < 0.12) aiKind = ENEMY_AI_CHARGER;
+          else if (aiRoll < 0.22) aiKind = ENEMY_AI_RANGED;
+        }
+
         enemies.spawn({
           x: player.x + Math.cos(angle) * dist,
           y: player.y + Math.sin(angle) * dist,
@@ -97,6 +107,7 @@ export class WaveSpawner {
           radius,
           knockbackResist: kbResist,
           typeId,
+          aiKind,
         });
       }
     }
