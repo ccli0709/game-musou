@@ -397,6 +397,7 @@ async function bootstrap(): Promise<void> {
         player,
         enemies,
         grid,
+        projectiles,
         pickups,
         damageTexts,
         prng,

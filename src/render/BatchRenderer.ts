@@ -7,7 +7,14 @@ import {
   TilingSprite,
 } from 'pixi.js';
 import { MapConfig } from '../data/types.ts';
-import { HazardSystem } from '../systems/HazardSystem.ts';
+import {
+  BARREL_RESPAWN_SEC,
+  BARREL_STATE_EXPLODING,
+  BARREL_STATE_FUSE_LIT,
+  BARREL_STATE_IDLE,
+  BARREL_STATE_RESPAWN_WAIT,
+  HazardSystem,
+} from '../systems/HazardSystem.ts';
 import { createFloorTextureCanvas } from './FloorGenerator.ts';
 import {
   ENEMY_AI_CHARGER,
@@ -704,31 +711,84 @@ export class BatchRenderer {
       const sy = obs.y * PERSPECTIVE_Y_SCALE;
 
       if (kind === 'barrel') {
-        if (hazard && hazard.barrelAlive[i] === 0) continue;
-        // Red explosive barrel
-        dg.ellipse(obs.x, sy + 4, obs.radius, obs.radius * 0.6);
-        dg.fill({ color: 0x000000, alpha: 0.45 });
-        dg.roundRect(obs.x - obs.radius * 0.85, sy - 26, obs.radius * 1.7, 32, 6);
-        dg.fill({ color: 0xdc2626 });
-        dg.stroke({ color: 0xfef08a, width: 2 });
-        dg.ellipse(obs.x, sy - 26, obs.radius * 0.85, obs.radius * 0.45);
-        dg.fill({ color: 0xef4444 });
-      } else if (kind === 'lava') {
-        dg.ellipse(obs.x, sy, obs.radius, obs.radius * PERSPECTIVE_Y_SCALE);
-        if (erupting) {
-          dg.fill({ color: 0xf97316, alpha: 0.85 });
-          dg.stroke({ color: 0xfef08a, width: 3 });
-        } else {
-          dg.fill({ color: 0x451a03, alpha: 0.65 });
-          dg.stroke({ color: 0xea580c, width: 2, alpha: 0.35 + charge * 0.65 });
-          // Inner charge ring
+        const st = hazard ? hazard.barrelState[i] : BARREL_STATE_IDLE;
+        if (st === BARREL_STATE_RESPAWN_WAIT) {
+          const remain = hazard ? hazard.barrelTimer[i] : 0;
+          const progress = Math.max(0, Math.min(1, 1 - remain / BARREL_RESPAWN_SEC));
+          dg.ellipse(obs.x, sy, obs.radius, obs.radius * PERSPECTIVE_Y_SCALE);
+          dg.stroke({ color: 0x94a3b8, width: 1.5, alpha: 0.45 });
           dg.ellipse(
             obs.x,
             sy,
-            obs.radius * charge,
-            obs.radius * PERSPECTIVE_Y_SCALE * charge,
+            obs.radius * progress,
+            obs.radius * PERSPECTIVE_Y_SCALE * progress,
           );
-          dg.fill({ color: 0xdc2626, alpha: 0.35 });
+          dg.fill({ color: 0xef4444, alpha: 0.25 });
+          continue;
+        }
+
+        if (st === BARREL_STATE_EXPLODING) {
+          const pulse = 0.85 + Math.sin(elapsed * 32) * 0.2;
+          const r = 165 * pulse;
+          dg.ellipse(obs.x, sy, r, r * PERSPECTIVE_Y_SCALE);
+          dg.fill({ color: 0xf97316, alpha: 0.28 });
+          dg.stroke({ color: 0xfef08a, width: 2.5, alpha: 0.75 });
+          continue;
+        }
+
+        const isLit = st === BARREL_STATE_FUSE_LIT;
+        const flashWhite = isLit && ((elapsed * 18) | 0) % 2 === 0;
+        const wobble = isLit ? 1 + Math.sin(elapsed * 26) * 0.08 : 1;
+
+        if (isLit) {
+          // Danger radius telegraph ring
+          dg.ellipse(obs.x, sy, 165, 165 * PERSPECTIVE_Y_SCALE);
+          dg.stroke({ color: 0xef4444, width: 2, alpha: 0.55 });
+        }
+
+        dg.ellipse(obs.x, sy + 4, obs.radius * wobble, obs.radius * 0.6 * wobble);
+        dg.fill({ color: 0x000000, alpha: 0.45 });
+        dg.roundRect(
+          obs.x - obs.radius * 0.85 * wobble,
+          sy - 26 * wobble,
+          obs.radius * 1.7 * wobble,
+          32 * wobble,
+          6,
+        );
+        dg.fill({ color: flashWhite ? 0xfef08a : 0xdc2626 });
+        dg.stroke({ color: 0xfef08a, width: 2 });
+        dg.ellipse(obs.x, sy - 26 * wobble, obs.radius * 0.85 * wobble, obs.radius * 0.45 * wobble);
+        dg.fill({ color: flashWhite ? 0xffffff : 0xef4444 });
+
+        if (isLit) {
+          // Animated burning fuse & spark on top
+          const sparkX = obs.x + Math.sin(elapsed * 28) * 4;
+          const sparkY = sy - 34 - Math.abs(Math.cos(elapsed * 22)) * 5;
+          dg.moveTo(obs.x, sy - 26);
+          dg.lineTo(sparkX, sparkY);
+          dg.stroke({ color: 0xfde047, width: 2 });
+          dg.circle(sparkX, sparkY, 4.5);
+          dg.fill({ color: 0xfef08a });
+        }
+      } else if (kind === 'lava') {
+        const bubble = 0.55 + Math.sin(elapsed * 5 + i * 1.7) * 0.12;
+        dg.ellipse(obs.x, sy, obs.radius, obs.radius * PERSPECTIVE_Y_SCALE);
+        if (erupting) {
+          dg.fill({ color: 0xf97316, alpha: 0.88 });
+          dg.stroke({ color: 0xfef08a, width: 3 });
+          dg.ellipse(obs.x, sy, obs.radius * bubble, obs.radius * PERSPECTIVE_Y_SCALE * bubble);
+          dg.fill({ color: 0xfef08a, alpha: 0.65 });
+        } else {
+          dg.fill({ color: 0x451a03, alpha: 0.68 });
+          dg.stroke({ color: 0xea580c, width: 2, alpha: 0.35 + charge * 0.65 });
+          // Ambient bubbling magma core
+          dg.ellipse(
+            obs.x,
+            sy,
+            obs.radius * Math.max(charge, bubble * 0.6),
+            obs.radius * PERSPECTIVE_Y_SCALE * Math.max(charge, bubble * 0.6),
+          );
+          dg.fill({ color: 0xdc2626, alpha: 0.4 });
         }
       }
     }

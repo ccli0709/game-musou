@@ -26,9 +26,18 @@ const MAX_MAP_OBSTACLES = 256;
 const HAZARD_QUERY_BUF = new Int32Array(256);
 const DEAD_BUF = new Int32Array(256);
 
+export const BARREL_STATE_IDLE = 0;
+export const BARREL_STATE_FUSE_LIT = 1;
+export const BARREL_STATE_EXPLODING = 2;
+export const BARREL_STATE_RESPAWN_WAIT = 3;
+
+export const BARREL_RESPAWN_SEC = 8.0;
+
 export class HazardSystem {
-  public readonly barrelAlive = new Uint8Array(MAX_MAP_OBSTACLES);
+  public readonly barrelState = new Uint8Array(MAX_MAP_OBSTACLES);
   public readonly barrelHp = new Float32Array(MAX_MAP_OBSTACLES);
+  public readonly barrelTimer = new Float32Array(MAX_MAP_OBSTACLES);
+  public readonly barrelTickTimer = new Float32Array(MAX_MAP_OBSTACLES);
 
   public playerSpeedMult = 1;
   public playerOnIce = false;
@@ -41,15 +50,19 @@ export class HazardSystem {
   private poisonTimer = 0;
   private spikeTimer = 0;
   private lavaTickTimer = 0;
+  private lavaAmbientTimer = 0;
   private wasLavaErupting = false;
 
   loadMap(map: MapConfig): void {
     const len = Math.min(MAX_MAP_OBSTACLES, map.obstacles.length);
-    this.barrelAlive.fill(0);
+    this.barrelState.fill(BARREL_STATE_IDLE);
     this.barrelHp.fill(0);
+    this.barrelTimer.fill(0);
+    this.barrelTickTimer.fill(0);
+
     for (let i = 0; i < len; i++) {
       if ((map.obstacles[i].kind ?? 'pillar') === 'barrel') {
-        this.barrelAlive[i] = 1;
+        this.barrelState[i] = BARREL_STATE_IDLE;
         this.barrelHp[i] = 60;
       }
     }
@@ -63,19 +76,22 @@ export class HazardSystem {
     this.poisonTimer = 0;
     this.spikeTimer = 0;
     this.lavaTickTimer = 0;
+    this.lavaAmbientTimer = 0;
     this.wasLavaErupting = false;
   }
 
   isSolidMove(idx: number, obs: MapObstacle): boolean {
-    if ((obs.kind ?? 'pillar') === 'barrel' && this.barrelAlive[idx] === 0) {
-      return false;
+    if ((obs.kind ?? 'pillar') === 'barrel') {
+      const st = this.barrelState[idx];
+      return st === BARREL_STATE_IDLE || st === BARREL_STATE_FUSE_LIT;
     }
     return isObstacleBlockingMove(obs);
   }
 
   isSolidProj(idx: number, obs: MapObstacle): boolean {
-    if ((obs.kind ?? 'pillar') === 'barrel' && this.barrelAlive[idx] === 0) {
-      return false;
+    if ((obs.kind ?? 'pillar') === 'barrel') {
+      const st = this.barrelState[idx];
+      return st === BARREL_STATE_IDLE || st === BARREL_STATE_FUSE_LIT;
     }
     return isObstacleBlockingProj(obs);
   }
@@ -93,73 +109,30 @@ export class HazardSystem {
     obsIdx: number,
     dmg: number,
     map: MapConfig,
-    player: PlayerState,
-    enemies: EnemyPool,
-    grid: SpatialHashGrid,
-    projectiles: ProjectilePool,
-    pickups: PickupPool,
-    texts: DamageTextPool,
-    prng: PRNG,
+    _player: PlayerState,
+    _enemies: EnemyPool,
+    _grid: SpatialHashGrid,
+    _projectiles: ProjectilePool,
+    _pickups: PickupPool,
+    _texts: DamageTextPool,
+    _prng: PRNG,
     sound: SoundBank,
-    feedback: CombatFeedback,
+    _feedback: CombatFeedback,
     vfx?: VfxParticlePool,
   ): boolean {
-    if (obsIdx < 0 || obsIdx >= MAX_MAP_OBSTACLES || this.barrelAlive[obsIdx] === 0) {
-      return false;
-    }
+    if (obsIdx < 0 || obsIdx >= MAX_MAP_OBSTACLES) return false;
+    if (this.barrelState[obsIdx] !== BARREL_STATE_IDLE) return false;
+
     this.barrelHp[obsIdx] -= dmg;
     if (this.barrelHp[obsIdx] > 0) return false;
 
-    this.barrelAlive[obsIdx] = 0;
+    // Ignite fuse!
     const obs = map.obstacles[obsIdx];
-    const aoe = 165;
-
-    sound.play('explosion');
-    feedback.shake = Math.min(16, feedback.shake + 9);
-
-    projectiles.spawn({
-      kind: PROJ_KIND_EXPLOSION_VFX,
-      x: obs.x,
-      y: obs.y,
-      z: 0,
-      vx: 0,
-      vy: 0,
-      vz: 0,
-      damage: 0,
-      radius: aoe,
-      ttl: 0.28,
-      pierce: 0,
-    });
-    vfx?.emitBurst(VFX_FIRE, obs.x, obs.y, 12, 16);
-
-    const hits = grid.queryRadius(obs.x, obs.y, aoe, enemies.x, enemies.y, HAZARD_QUERY_BUF);
-    let deadCount = 0;
-    for (let k = 0; k < hits; k++) {
-      const eIdx = HAZARD_QUERY_BUF[k];
-      const dx = enemies.x[eIdx] - obs.x;
-      const dy = enemies.y[eIdx] - obs.y;
-      const dist = Math.hypot(dx, dy) || 1;
-      if (
-        applyEnemyDamage(
-          eIdx,
-          135,
-          (dx / dist) * 320,
-          (dy / dist) * 320,
-          380,
-          enemies,
-          texts,
-          true,
-        )
-      ) {
-        DEAD_BUF[deadCount++] = eIdx;
-      }
-    }
-
-    if (deadCount > 0) {
-      this.flushDead(deadCount, enemies, pickups, prng, player);
-      grid.rebuild(enemies.x, enemies.y, enemies.count);
-    }
-
+    this.barrelState[obsIdx] = BARREL_STATE_FUSE_LIT;
+    this.barrelTimer[obsIdx] = 1.2;
+    this.barrelTickTimer[obsIdx] = 0;
+    sound.play('hit');
+    vfx?.emitBurst(VFX_FIRE, obs.x, obs.y, 26, 5);
     return true;
   }
 
@@ -189,6 +162,7 @@ export class HazardSystem {
     player: PlayerState,
     enemies: EnemyPool,
     grid: SpatialHashGrid,
+    projectiles: ProjectilePool,
     pickups: PickupPool,
     texts: DamageTextPool,
     prng: PRNG,
@@ -210,6 +184,133 @@ export class HazardSystem {
     const lavaErupting = HazardSystem.isLavaErupting(elapsed);
     const lavaJustErupted = lavaErupting && !this.wasLavaErupting;
     this.wasLavaErupting = lavaErupting;
+
+    let bossKilled = false;
+
+    // 0. Update ambient Lava mini-eruptions & Barrel 4-stage state machine
+    this.lavaAmbientTimer += dt;
+    const emitLavaAmbient = this.lavaAmbientTimer >= 0.16;
+    if (emitLavaAmbient) this.lavaAmbientTimer = 0;
+
+    let barrelDeadCount = 0;
+    const barrelAoe = 165;
+
+    for (let i = 0; i < obstacles.length; i++) {
+      const obs = obstacles[i];
+      const k = obs.kind ?? 'pillar';
+
+      if (k === 'lava' && vfx && emitLavaAmbient) {
+        vfx.emitBurst(
+          VFX_FIRE,
+          obs.x + (Math.random() - 0.5) * obs.radius * 0.9,
+          obs.y + (Math.random() - 0.5) * obs.radius * 0.7,
+          2,
+          lavaErupting ? 3 : 1,
+        );
+      }
+
+      if (k !== 'barrel') continue;
+
+      const st = this.barrelState[i];
+      if (st === BARREL_STATE_FUSE_LIT) {
+        this.barrelTimer[i] -= dt;
+        this.barrelTickTimer[i] -= dt;
+        if (this.barrelTickTimer[i] <= 0) {
+          this.barrelTickTimer[i] = 0.12;
+          vfx?.emitBurst(VFX_FIRE, obs.x, obs.y, 28, 2);
+        }
+        if (this.barrelTimer[i] <= 0) {
+          this.barrelState[i] = BARREL_STATE_EXPLODING;
+          this.barrelTimer[i] = 1.0; // 1 second sustained heavy explosion
+          this.barrelTickTimer[i] = 0;
+          sound.play('explosion');
+          feedback.shake = Math.min(16, feedback.shake + 10);
+        }
+      } else if (st === BARREL_STATE_EXPLODING) {
+        this.barrelTimer[i] -= dt;
+        this.barrelTickTimer[i] -= dt;
+        if (this.barrelTickTimer[i] <= 0) {
+          this.barrelTickTimer[i] = 0.2;
+          projectiles.spawn({
+            kind: PROJ_KIND_EXPLOSION_VFX,
+            x: obs.x,
+            y: obs.y,
+            z: 0,
+            vx: 0,
+            vy: 0,
+            vz: 0,
+            damage: 0,
+            radius: barrelAoe,
+            ttl: 0.24,
+            pierce: 0,
+          });
+          vfx?.emitBurst(VFX_FIRE, obs.x, obs.y, 12, 8);
+
+          // Damage enemies inside 165px blast
+          if (enemies.count > 0) {
+            const hits = grid.queryRadius(
+              obs.x,
+              obs.y,
+              barrelAoe,
+              enemies.x,
+              enemies.y,
+              HAZARD_QUERY_BUF,
+            );
+            for (let h = 0; h < hits; h++) {
+              const eIdx = HAZARD_QUERY_BUF[h];
+              const dx = enemies.x[eIdx] - obs.x;
+              const dy = enemies.y[eIdx] - obs.y;
+              const dist = Math.hypot(dx, dy) || 1;
+              if (
+                applyEnemyDamage(
+                  eIdx,
+                  95,
+                  (dx / dist) * 260,
+                  (dy / dist) * 260,
+                  320,
+                  enemies,
+                  texts,
+                  true,
+                )
+              ) {
+                DEAD_BUF[barrelDeadCount++] = eIdx;
+              }
+            }
+          }
+
+          // Damage player if standing inside blast without i-frames
+          if (player.invulnTimer <= 0) {
+            const pdx = player.x - obs.x;
+            const pdy = player.y - obs.y;
+            if (pdx * pdx + pdy * pdy <= barrelAoe * barrelAoe) {
+              player.hp = Math.max(0, player.hp - 12);
+              player.invulnTimer = 0.4;
+              sound.play('playerHit');
+              vfx?.emitBurst(VFX_BLOOD, player.x, player.y, player.z, 5);
+            }
+          }
+        }
+
+        if (this.barrelTimer[i] <= 0) {
+          this.barrelState[i] = BARREL_STATE_RESPAWN_WAIT;
+          this.barrelTimer[i] = BARREL_RESPAWN_SEC;
+        }
+      } else if (st === BARREL_STATE_RESPAWN_WAIT) {
+        this.barrelTimer[i] -= dt;
+        if (this.barrelTimer[i] <= 0) {
+          this.barrelState[i] = BARREL_STATE_IDLE;
+          this.barrelHp[i] = 60;
+          vfx?.emitBurst(VFX_WIND, obs.x, obs.y, 10, 4);
+        }
+      }
+    }
+
+    if (barrelDeadCount > 0) {
+      if (this.flushDead(barrelDeadCount, enemies, pickups, prng, player)) {
+        bossKilled = true;
+      }
+      grid.rebuild(enemies.x, enemies.y, enemies.count);
+    }
 
     // 1. Evaluate player standing on zones
     let speedMult = this.playerWindTimer > 0 ? 1.6 : 1.0;
@@ -255,7 +356,6 @@ export class HazardSystem {
       player.hp = Math.min(player.maxHp, player.hp + 8 * dt);
     }
 
-    // Player periodic ambient terrain VFX (bubbles, crosses, wind)
     if (vfx && this.playerVfxTimer <= 0) {
       if (inHeal) {
         vfx.emitBurst(VFX_HEAL, player.x, player.y, player.z, 2);
@@ -299,10 +399,9 @@ export class HazardSystem {
     const doLava = lavaErupting && (lavaJustErupted || this.lavaTickTimer >= 0.35);
     if (doLava) this.lavaTickTimer = 0;
 
-    if ((!doPoison && !doSpikes && !doLava) || enemies.count === 0) return false;
+    if ((!doPoison && !doSpikes && !doLava) || enemies.count === 0) return bossKilled;
 
     let deadCount = 0;
-    let bossKilled = false;
 
     for (let i = 0; i < obstacles.length; i++) {
       const obs = obstacles[i];
@@ -314,7 +413,7 @@ export class HazardSystem {
       if (!trigger) continue;
 
       const hits = grid.queryRadius(obs.x, obs.y, obs.radius, enemies.x, enemies.y, HAZARD_QUERY_BUF);
-      const vfxCap = Math.min(hits, 8); // Cap per-zone burst to keep particle pool snappy
+      const vfxCap = Math.min(hits, 8);
       for (let h = 0; h < hits; h++) {
         const eIdx = HAZARD_QUERY_BUF[h];
         if (k === 'poison_swamp') {
@@ -357,7 +456,9 @@ export class HazardSystem {
     }
 
     if (deadCount > 0) {
-      bossKilled = this.flushDead(deadCount, enemies, pickups, prng, player);
+      if (this.flushDead(deadCount, enemies, pickups, prng, player)) {
+        bossKilled = true;
+      }
       grid.rebuild(enemies.x, enemies.y, enemies.count);
     }
 
