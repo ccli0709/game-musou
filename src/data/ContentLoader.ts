@@ -19,14 +19,14 @@ async function fetchJson<T>(url: string): Promise<T> {
 export async function loadGameContent(): Promise<GameContentBundle> {
   const [enemies, weapons, passives, maps, events, stories, stages, characters] =
     await Promise.all([
-      fetchJson<EnemyConfig[]>('/data/enemies.json'),
-      fetchJson<WeaponJsonConfig[]>('/data/weapons.json'),
-      fetchJson<PassiveJsonConfig[]>('/data/passives.json'),
-      fetchJson<MapConfig[]>('/data/maps.json'),
-      fetchJson<GameEventConfig[]>('/data/events.json'),
-      fetchJson<StoryConfig[]>('/data/stories.json'),
-      fetchJson<StageConfig[]>('/data/stages.json'),
-      fetchJson<CharacterConfig[]>('/data/characters.json'),
+      fetchJson<EnemyConfig[]>('./data/enemies.json'),
+      fetchJson<WeaponJsonConfig[]>('./data/weapons.json'),
+      fetchJson<PassiveJsonConfig[]>('./data/passives.json'),
+      fetchJson<MapConfig[]>('./data/maps.json'),
+      fetchJson<GameEventConfig[]>('./data/events.json'),
+      fetchJson<StoryConfig[]>('./data/stories.json'),
+      fetchJson<StageConfig[]>('./data/stages.json'),
+      fetchJson<CharacterConfig[]>('./data/characters.json'),
     ]);
 
   stages.sort((a, b) => a.order - b.order);

@@ -1705,3 +1705,8 @@ public/data/
   - **自動升級與 `C` 鍵設定** ([LevelUpModal.ts](file:///d:/Repositories/game-musou/src/ui/LevelUpModal.ts)、[main.ts](file:///d:/Repositories/game-musou/src/main.ts))：支援「完全隨機」與「專武優先（專武進化/專武/超武被動）＋最低等級優先」兩種自動升級選項，勾選後不再彈窗；按 `C` 鍵可隨時開啟升級設定視窗切換模式。
   - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+
+- **M16：GitLab Pages 靜態部署支援** `[COMPLETED]`
+  - 新增 [.gitlab-ci.yml](file:///d:/Repositories/game-musou/.gitlab-ci.yml)：定義 `pages` job（`npm ci && npm run build`，並將 `dist/` 轉為 `public/` artifacts）。
+  - 相對路徑子目錄相容：[vite.config.ts](file:///d:/Repositories/game-musou/vite.config.ts) 設定 `base: './'`、[ContentLoader.ts](file:///d:/Repositories/game-musou/src/data/ContentLoader.ts) 改以 `./data/*.json` 載入、[index.html](file:///d:/Repositories/game-musou/index.html) / [admin.html](file:///d:/Repositories/game-musou/admin.html) / [adminMain.ts](file:///d:/Repositories/game-musou/src/admin/adminMain.ts) 改用 `./` 相對連結。
+  - **驗收**：`tsc --noEmit && vite build` 通過。

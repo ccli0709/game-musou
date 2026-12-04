@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import { cmsPlugin } from './vite-plugin-cms.ts';
 
 export default defineConfig({
+  base: './',
   plugins: [cmsPlugin()],
   server: {
     port: 5173,

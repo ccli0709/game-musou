@@ -590,7 +590,7 @@ function renderStages(list: HTMLElement): void {
     testLink.className = 'btn primary';
     testLink.target = '_blank';
     const updateHref = () => {
-      testLink.href = `/index.html?stage=${encodeURIComponent(s.id)}&diff=${diffSel.value}`;
+      testLink.href = `./index.html?stage=${encodeURIComponent(s.id)}&diff=${diffSel.value}`;
     };
     diffSel.addEventListener('change', updateHref);
     updateHref();
