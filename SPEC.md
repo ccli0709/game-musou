@@ -284,7 +284,8 @@ public/data/
   - 進入關卡時將 `talents` 加成注入 `PlayerState` 與 `PlayerBuild` 初始值。
 
 ### 9.3 多主題地圖與事件/劇情引擎
-- **地圖邊界與障礙物 (`MapConfig`)**：
+- **地圖邊界、地板裝飾與障礙物 (`MapConfig`)**：
+  - `floorStyle` (`grass | sand | badlands | old_tile`) + `floorVariant` (`-1` = 6 種變體混搭鋪滿，`0..5` = 指定單一樣式) + `floorSeed`：透過 `FloorGenerator` (`src/render/FloorGenerator.ts`) 合成 `512x512` (8x8) 無縫多樣態地面貼圖供 `TilingSprite` 使用（維持 1 Draw Call 且連續擺放不單調）。
   - `arenaBounds`：若為 `null` 維持無限平鋪；若設定 `{ halfW, halfH }` 則在 `MovementSystem` 中將玩家與怪物位置鉗制於邊界內並繪製邊界警戒線。
   - `obstacles`：靜態圓形障礙物陣列 `{ x, y, radius, kind: 'pillar' | 'pit', blocksProjectiles: boolean }`。所有障礙物均阻擋玩家與地面怪物移動（$O(K_{obs})$ 圓形推擠）；若 `blocksProjectiles = true`（如石柱），還會阻擋低空投射物（飛刀/戰斧撞柱銷毀、炸彈低空撞柱引爆），而水坑 (`pit`) 僅阻擋移動、允許子彈越過。
 - **事件與劇情排程 (`EventRunner` & `StoryOverlay`)**：

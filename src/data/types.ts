@@ -39,11 +39,16 @@ export interface MapObstacle {
   blocksProjectiles?: boolean;
 }
 
+export type FloorStyleId = 'grass' | 'sand' | 'badlands' | 'old_tile';
+
 export interface MapConfig {
   id: string;
   name: string;
   groundTint: string;
   ambientColor: string;
+  floorStyle?: FloorStyleId;
+  floorVariant?: number; // -1 or undefined = random mix of 6 variants; 0..5 = specific variant
+  floorSeed?: number;
   arenaBounds: { halfW: number; halfH: number } | null;
   obstacles: MapObstacle[];
 }

@@ -294,12 +294,17 @@ export function generateRandomStories(count: number): StoryConfig[] {
   return result;
 }
 
-const MAP_THEMES = [
-  { name: '荒野前哨', groundTint: '#ffffff', ambientColor: '#111418' },
-  { name: '焦土峽谷', groundTint: '#f59e0b', ambientColor: '#1c130e' },
-  { name: '深淵王座', groundTint: '#a855f7', ambientColor: '#150e1c' },
-  { name: '永凍冰原', groundTint: '#38bdf8', ambientColor: '#0c1926' },
-  { name: '腐化沼澤', groundTint: '#4ade80', ambientColor: '#0d1b12' },
+const MAP_THEMES: {
+  name: string;
+  groundTint: string;
+  ambientColor: string;
+  floorStyle: MapConfig['floorStyle'];
+}[] = [
+  { name: '荒野前哨', groundTint: '#ffffff', ambientColor: '#111418', floorStyle: 'grass' },
+  { name: '焦土峽谷', groundTint: '#ffffff', ambientColor: '#1c130e', floorStyle: 'badlands' },
+  { name: '深淵王座', groundTint: '#ffffff', ambientColor: '#150e1c', floorStyle: 'old_tile' },
+  { name: '流沙遺跡', groundTint: '#ffffff', ambientColor: '#261e12', floorStyle: 'sand' },
+  { name: '腐化沼澤', groundTint: '#86efac', ambientColor: '#0d1b12', floorStyle: 'grass' },
 ];
 
 export function generateRandomMaps(count: number): MapConfig[] {
@@ -345,6 +350,9 @@ export function generateRandomMaps(count: number): MapConfig[] {
       name: `${theme.name} #${i + 1}`,
       groundTint: theme.groundTint,
       ambientColor: theme.ambientColor,
+      floorStyle: theme.floorStyle,
+      floorVariant: -1,
+      floorSeed: randInt(1000, 99999),
       arenaBounds: { halfW, halfH },
       obstacles,
     });

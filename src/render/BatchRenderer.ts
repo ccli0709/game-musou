@@ -7,6 +7,7 @@ import {
   TilingSprite,
 } from 'pixi.js';
 import { MapConfig } from '../data/types.ts';
+import { createFloorTextureCanvas } from './FloorGenerator.ts';
 import {
   ENEMY_FLAG_BOSS,
   ENEMY_FLAG_ELITE,
@@ -63,6 +64,7 @@ export class BatchRenderer {
   private readonly sortedIndices = new Int32Array(MAX_VISIBLE_ENTITIES);
 
   private readonly enemyTextures: [Texture, Texture][];
+  private dynamicFloorTexture: Texture | null = null;
   private viewW = 1280;
   private viewH = 720;
 
@@ -181,6 +183,18 @@ export class BatchRenderer {
 
   setMap(map: MapConfig): void {
     this.ground.tint = map.groundTint || '#ffffff';
+    if (this.dynamicFloorTexture) {
+      this.dynamicFloorTexture.destroy(true);
+      this.dynamicFloorTexture = null;
+    }
+    const floorCanvas = createFloorTextureCanvas(
+      map.floorStyle ?? 'grass',
+      map.floorVariant ?? -1,
+      map.floorSeed ?? 1024,
+    );
+    this.dynamicFloorTexture = Texture.from(floorCanvas);
+    this.ground.texture = this.dynamicFloorTexture;
+
     const g = this.decorGraphics;
     g.clear();
 

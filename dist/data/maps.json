@@ -4,38 +4,231 @@
     "name": "荒野前哨",
     "groundTint": "#ffffff",
     "ambientColor": "#111418",
-    "arenaBounds": { "halfW": 1500, "halfH": 1100 },
+    "floorStyle": "grass",
+    "floorVariant": -1,
+    "floorSeed": 1024,
+    "arenaBounds": {
+      "halfW": 1500,
+      "halfH": 1100
+    },
     "obstacles": [
-      { "x": -220, "y": -160, "radius": 36, "kind": "pillar", "blocksProjectiles": true },
-      { "x": 220, "y": -160, "radius": 36, "kind": "pillar", "blocksProjectiles": true },
-      { "x": -220, "y": 160, "radius": 40, "kind": "pit", "blocksProjectiles": false },
-      { "x": 220, "y": 160, "radius": 40, "kind": "pit", "blocksProjectiles": false }
+      {
+        "x": -220,
+        "y": -160,
+        "radius": 36,
+        "kind": "pillar",
+        "blocksProjectiles": true
+      },
+      {
+        "x": 220,
+        "y": -160,
+        "radius": 36,
+        "kind": "pillar",
+        "blocksProjectiles": true
+      },
+      {
+        "x": -220,
+        "y": 160,
+        "radius": 40,
+        "kind": "pit",
+        "blocksProjectiles": false
+      },
+      {
+        "x": 220,
+        "y": 160,
+        "radius": 40,
+        "kind": "pit",
+        "blocksProjectiles": false
+      },
+      {
+        "x": -304,
+        "y": -445,
+        "radius": 36,
+        "kind": "pillar",
+        "blocksProjectiles": true
+      },
+      {
+        "x": -751,
+        "y": -308,
+        "radius": 36,
+        "kind": "pillar",
+        "blocksProjectiles": true
+      },
+      {
+        "x": -840,
+        "y": 138,
+        "radius": 36,
+        "kind": "pillar",
+        "blocksProjectiles": true
+      },
+      {
+        "x": -434,
+        "y": 523,
+        "radius": 36,
+        "kind": "pillar",
+        "blocksProjectiles": true
+      },
+      {
+        "x": 377,
+        "y": 598,
+        "radius": 36,
+        "kind": "pillar",
+        "blocksProjectiles": true
+      },
+      {
+        "x": 755,
+        "y": 159,
+        "radius": 36,
+        "kind": "pillar",
+        "blocksProjectiles": true
+      },
+      {
+        "x": 652,
+        "y": -336,
+        "radius": 36,
+        "kind": "pillar",
+        "blocksProjectiles": true
+      },
+      {
+        "x": 308,
+        "y": -638,
+        "radius": 36,
+        "kind": "pillar",
+        "blocksProjectiles": true
+      },
+      {
+        "x": -345,
+        "y": -761,
+        "radius": 36,
+        "kind": "pillar",
+        "blocksProjectiles": true
+      },
+      {
+        "x": -1246,
+        "y": -706,
+        "radius": 36,
+        "kind": "pillar",
+        "blocksProjectiles": true
+      },
+      {
+        "x": 184,
+        "y": -638,
+        "radius": 36,
+        "kind": "pit",
+        "blocksProjectiles": false
+      },
+      {
+        "x": 975,
+        "y": -363,
+        "radius": 36,
+        "kind": "pit",
+        "blocksProjectiles": false
+      },
+      {
+        "x": 769,
+        "y": 200,
+        "radius": 36,
+        "kind": "pit",
+        "blocksProjectiles": false
+      },
+      {
+        "x": 597,
+        "y": 763,
+        "radius": 36,
+        "kind": "pit",
+        "blocksProjectiles": false
+      },
+      {
+        "x": 95,
+        "y": 831,
+        "radius": 36,
+        "kind": "pit",
+        "blocksProjectiles": false
+      },
+      {
+        "x": -214,
+        "y": 694,
+        "radius": 36,
+        "kind": "pit",
+        "blocksProjectiles": false
+      },
+      {
+        "x": -166,
+        "y": 591,
+        "radius": 36,
+        "kind": "pit",
+        "blocksProjectiles": false
+      }
     ]
   },
   {
     "id": "scorched_canyon",
     "name": "焦土峽谷",
-    "groundTint": "#f59e0b",
+    "groundTint": "#ffffff",
     "ambientColor": "#1c130e",
-    "arenaBounds": { "halfW": 1400, "halfH": 1000 },
+    "floorStyle": "badlands",
+    "floorVariant": -1,
+    "floorSeed": 2048,
+    "arenaBounds": {
+      "halfW": 1400,
+      "halfH": 1000
+    },
     "obstacles": [
-      { "x": -320, "y": -200, "radius": 44 },
-      { "x": 320, "y": -200, "radius": 44 },
-      { "x": -320, "y": 240, "radius": 44 },
-      { "x": 320, "y": 240, "radius": 44 }
+      {
+        "x": -320,
+        "y": -200,
+        "radius": 44
+      },
+      {
+        "x": 320,
+        "y": -200,
+        "radius": 44
+      },
+      {
+        "x": -320,
+        "y": 240,
+        "radius": 44
+      },
+      {
+        "x": 320,
+        "y": 240,
+        "radius": 44
+      }
     ]
   },
   {
     "id": "abyss_throne",
     "name": "深淵王座",
-    "groundTint": "#a855f7",
+    "groundTint": "#ffffff",
     "ambientColor": "#150e1c",
-    "arenaBounds": { "halfW": 1150, "halfH": 850 },
+    "floorStyle": "old_tile",
+    "floorVariant": -1,
+    "floorSeed": 3072,
+    "arenaBounds": {
+      "halfW": 1150,
+      "halfH": 850
+    },
     "obstacles": [
-      { "x": 0, "y": -320, "radius": 50 },
-      { "x": 0, "y": 320, "radius": 50 },
-      { "x": -420, "y": 0, "radius": 46 },
-      { "x": 420, "y": 0, "radius": 46 }
+      {
+        "x": 0,
+        "y": -320,
+        "radius": 50
+      },
+      {
+        "x": 0,
+        "y": 320,
+        "radius": 50
+      },
+      {
+        "x": -420,
+        "y": 0,
+        "radius": 46
+      },
+      {
+        "x": 420,
+        "y": 0,
+        "radius": 46
+      }
     ]
   }
 ]
