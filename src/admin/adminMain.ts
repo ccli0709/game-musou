@@ -4,6 +4,25 @@ import {
   fetchCmsAll,
   saveCmsCollection,
 } from './cmsClient.ts';
+import {
+  generateRandomEnemies,
+  generateRandomEvents,
+  generateRandomMaps,
+  generateRandomPassives,
+  generateRandomStages,
+  generateRandomStories,
+  generateRandomWeapons,
+} from './randomGenerator.ts';
+
+const DEFAULT_RANDOM_COUNTS: Record<CmsCollectionKey, number> = {
+  enemies: 4,
+  weapons: 6,
+  passives: 6,
+  events: 3,
+  stories: 3,
+  maps: 3,
+  stages: 3,
+};
 
 const TABS: { key: CmsCollectionKey; label: string }[] = [
   { key: 'enemies', label: '怪物庫' },
@@ -100,13 +119,48 @@ function renderContent(): void {
   title.textContent = `${TABS.find((t) => t.key === activeTab)?.label} (${bundle[activeTab].length} 筆)`;
   toolbar.appendChild(title);
 
+  const actions = document.createElement('div');
+  actions.style.display = 'flex';
+  actions.style.gap = '8px';
+  actions.style.alignItems = 'center';
+
+  const countLabel = document.createElement('span');
+  countLabel.style.fontSize = '12px';
+  countLabel.style.color = '#9ca3af';
+  countLabel.textContent = '生成數:';
+
+  const countInput = document.createElement('input');
+  countInput.type = 'number';
+  countInput.min = '1';
+  countInput.max = activeTab === 'weapons' || activeTab === 'passives' ? '6' : '20';
+  countInput.style.width = '60px';
+  countInput.value = String(DEFAULT_RANDOM_COUNTS[activeTab]);
+  countInput.addEventListener('change', () => {
+    DEFAULT_RANDOM_COUNTS[activeTab] = Math.max(1, Number(countInput.value) || 1);
+  });
+
+  const randBtn = document.createElement('button');
+  randBtn.className = 'btn';
+  randBtn.style.background = '#7c3aed';
+  randBtn.style.borderColor = '#8b5cf6';
+  randBtn.style.color = '#fff';
+  randBtn.textContent = '隨機重新生成';
+  randBtn.addEventListener('click', () => {
+    const n = Math.max(1, Number(countInput.value) || DEFAULT_RANDOM_COUNTS[activeTab]);
+    DEFAULT_RANDOM_COUNTS[activeTab] = n;
+    regenerateTab(activeTab, n);
+  });
+
+  actions.append(countLabel, countInput, randBtn);
+
   if (activeTab !== 'weapons' && activeTab !== 'passives') {
     const addBtn = document.createElement('button');
     addBtn.className = 'btn primary';
     addBtn.textContent = '+ 新增項目';
     addBtn.addEventListener('click', () => addItem(activeTab));
-    toolbar.appendChild(addBtn);
+    actions.appendChild(addBtn);
   }
+  toolbar.appendChild(actions);
   mainEl.appendChild(toolbar);
 
   const list = document.createElement('div');
@@ -121,6 +175,23 @@ function renderContent(): void {
   else if (activeTab === 'stages') renderStages(list);
 
   mainEl.appendChild(list);
+}
+
+function regenerateTab(key: CmsCollectionKey, count: number): void {
+  if (!bundle) return;
+  if (key === 'enemies') bundle.enemies = generateRandomEnemies(count);
+  else if (key === 'weapons') bundle.weapons = generateRandomWeapons(count, bundle);
+  else if (key === 'passives') bundle.passives = generateRandomPassives(count);
+  else if (key === 'events') bundle.events = generateRandomEvents(count);
+  else if (key === 'stories') bundle.stories = generateRandomStories(count);
+  else if (key === 'maps') bundle.maps = generateRandomMaps(count);
+  else if (key === 'stages') bundle.stages = generateRandomStages(count, bundle);
+
+  setStatus(
+    `已隨機生成 ${bundle[key].length} 筆「${TABS.find((t) => t.key === key)?.label}」（尚未寫入檔案，確認後請點「儲存目前分頁」）`,
+    'ok',
+  );
+  renderContent();
 }
 
 function addItem(key: CmsCollectionKey): void {

@@ -316,7 +316,7 @@ public/data/
 - **M8：Vite CMS Middleware 與 `/admin.html` 基礎 CRUD** `[COMPLETED]`
   - 實作 `vite-plugin-cms.ts` (`GET /api/cms/all`, `PUT /api/cms/:collection`) 含跨表引用完整性校驗（檢查武器被動、關卡地圖/Boss/事件/劇情 ID）。
   - `vite.config.ts` 設定 Multi-Page 隔離打包（`dist/admin.html` 與 `dist/index.html` 完全分離）。
-  - 建立 `admin.html`、`src/admin/cmsClient.ts` 與 `src/admin/adminMain.ts` 實現怪物、武器、被動、事件、劇情、地圖、關卡 CRUD 與測試跳轉。
+  - 建立 `admin.html`、`src/admin/cmsClient.ts`、`src/admin/adminMain.ts` 與 `src/admin/randomGenerator.ts` 實現 7 大分頁 CRUD、測試跳轉與「一鍵合理難度梯度隨機重新生成」（可自訂生成數量，含引用關聯與防重疊障礙物生成）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M9：視覺化地圖擺設與關卡波次編排器**
   - `/admin.html` 加入 Canvas 障礙物擺放器、波次曲線圖預覽與一鍵帶參數啟動試玩（`/index.html?stage=<id>&diff=<tier>`）。
