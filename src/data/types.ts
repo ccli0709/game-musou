@@ -117,6 +117,23 @@ export interface StageConfig {
   waveCurve: WavePhase[];
 }
 
+export interface CharacterConfig {
+  id: string;
+  name: string;
+  title: string;
+  desc: string;
+  unlockCost: number;
+  startWeapon: WeaponId;
+  tint: string;
+  moveSpeedBonus: number; // e.g. 0.15 = +15%
+  areaBonus: number;      // e.g. 0.25 = +25%
+  cooldownBonus: number;  // e.g. 0.15 = -15% cooldown
+  damageBonus: number;    // e.g. 0.12 = +12%
+  xpBonus: number;        // e.g. 0.25 = +25% XP
+  barrelDamageMult: number;
+  dashSlash: boolean;
+}
+
 export interface GameContentBundle {
   enemies: EnemyConfig[];
   weapons: WeaponJsonConfig[];
@@ -125,10 +142,12 @@ export interface GameContentBundle {
   events: GameEventConfig[];
   stories: StoryConfig[];
   stages: StageConfig[];
+  characters: CharacterConfig[];
   enemyById: Record<string, EnemyConfig>;
   enemyByTypeIndex: Record<number, EnemyConfig>;
   mapById: Record<string, MapConfig>;
   eventById: Record<string, GameEventConfig>;
   storyById: Record<string, StoryConfig>;
   stageById: Record<string, StageConfig>;
+  characterById: Record<string, CharacterConfig>;
 }

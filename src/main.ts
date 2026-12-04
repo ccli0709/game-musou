@@ -11,11 +11,11 @@ import {
 } from './core/MetaSave.ts';
 import { PRNG } from './core/PRNG.ts';
 import { loadGameContent } from './data/ContentLoader.ts';
-import { MapConfig, StageConfig } from './data/types.ts';
+import { CharacterConfig, MapConfig, StageConfig } from './data/types.ts';
 import { DamageTextPool } from './ecs/DamageTextPool.ts';
 import { EnemyPool, MAX_ENEMIES } from './ecs/EnemyPool.ts';
 import { PickupPool } from './ecs/PickupPool.ts';
-import { ProjectilePool } from './ecs/ProjectilePool.ts';
+import { PROJ_KIND_SLASH, ProjectilePool } from './ecs/ProjectilePool.ts';
 import { VfxParticlePool } from './ecs/VfxParticlePool.ts';
 import { loadGameAtlas } from './render/AtlasLoader.ts';
 import { BatchRenderer } from './render/BatchRenderer.ts';
@@ -116,12 +116,15 @@ async function bootstrap(): Promise<void> {
     musou: 0,
     maxMusou: 100,
     slowMoTimer: 0,
+    tint: 0xffffff,
   };
 
   let activeStage: StageConfig = content.stages[0];
   let activeMap: MapConfig = content.mapById[activeStage.mapId] ?? content.maps[0];
+  let activeChar: CharacterConfig =
+    content.characterById[metaSave.selectedCharacterId] ?? content.characters[0];
   let activeDiff: DifficultyTier = 'NORMAL';
-  let build = createInitialBuild(metaSave);
+  let build = createInitialBuild(metaSave, activeChar);
   let phase: GamePhase = 'LOBBY';
   let camX = 0;
   let camY = 0;
@@ -178,9 +181,17 @@ async function bootstrap(): Promise<void> {
     storyOverlay.play(story, after);
   };
 
-  const startStage = (stage: StageConfig, diff: DifficultyTier): void => {
+  const startStage = (
+    stage: StageConfig,
+    diff: DifficultyTier,
+    char?: CharacterConfig,
+  ): void => {
     activeStage = stage;
     activeDiff = diff;
+    activeChar =
+      char ??
+      content.characterById[metaSave.selectedCharacterId] ??
+      content.characters[0];
     activeMap = content.mapById[stage.mapId] ?? content.maps[0];
 
     app.renderer.background.color = activeMap.ambientColor || '#111418';
@@ -196,7 +207,7 @@ async function bootstrap(): Promise<void> {
     waveSpawner.reset();
     eventRunner.loadStage(stage, content);
 
-    build = createInitialBuild(metaSave);
+    build = createInitialBuild(metaSave, activeChar);
     const maxHp = 100 + metaSave.talents.vitality * 20;
 
     player.x = 0;
@@ -212,6 +223,7 @@ async function bootstrap(): Promise<void> {
     player.dashCooldown = 0;
     player.musou = 0;
     player.slowMoTimer = 0;
+    player.tint = Number.parseInt((activeChar?.tint ?? '#ffffff').replace('#', ''), 16) || 0xffffff;
 
     camX = 0;
     camY = 0;
@@ -331,6 +343,26 @@ async function bootstrap(): Promise<void> {
           player.dashDy = 0;
         }
         sound.play('lightning');
+
+        // Kensei dash slash wave
+        if (build.dashSlash) {
+          const angle = Math.atan2(player.dashDy, player.dashDx);
+          projectiles.spawn({
+            kind: PROJ_KIND_SLASH,
+            x: player.x + player.dashDx * 64,
+            y: player.y + player.dashDy * 64,
+            z: 16,
+            vx: player.dashDx * 220,
+            vy: player.dashDy * 220,
+            vz: 0,
+            damage: 45 * build.damageMult,
+            radius: 75 * build.areaMult,
+            ttl: 0.22,
+            pierce: -1,
+            rotation: angle,
+            hitCooldown: 0.25,
+          });
+        }
       }
 
       // Musou Burst (E)
@@ -446,6 +478,7 @@ async function bootstrap(): Promise<void> {
           activeMap,
           hazardSystem,
           vfxParticles,
+          build.barrelDamageMult,
         ) ||
         hazardBossKilled ||
         musouBossKilled;
@@ -454,7 +487,7 @@ async function bootstrap(): Promise<void> {
 
       const xpGained = updatePickupSystem(simDt, player, build.pickupRadius, pickups);
       if (xpGained > 0) {
-        build.xp += xpGained;
+        build.xp += Math.round(xpGained * build.xpMult);
         sound.play('gem');
       }
 

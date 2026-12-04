@@ -1,4 +1,5 @@
 import {
+  CharacterConfig,
   EnemyConfig,
   GameEventConfig,
   MapConfig,
@@ -16,6 +17,7 @@ export interface CmsBundle {
   events: GameEventConfig[];
   stories: StoryConfig[];
   stages: StageConfig[];
+  characters: CharacterConfig[];
 }
 
 export type CmsCollectionKey = keyof CmsBundle;

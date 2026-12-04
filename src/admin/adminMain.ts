@@ -6,6 +6,7 @@ import {
 } from './cmsClient.ts';
 import { createMapCanvasEditor } from './MapCanvasEditor.ts';
 import {
+  generateRandomCharacters,
   generateRandomEnemies,
   generateRandomEvents,
   generateRandomMaps,
@@ -17,6 +18,7 @@ import {
 import { createWaveTimelineEditor } from './WaveTimelineEditor.ts';
 
 const DEFAULT_RANDOM_COUNTS: Record<CmsCollectionKey, number> = {
+  characters: 4,
   enemies: 4,
   weapons: 6,
   passives: 6,
@@ -27,6 +29,7 @@ const DEFAULT_RANDOM_COUNTS: Record<CmsCollectionKey, number> = {
 };
 
 const TABS: { key: CmsCollectionKey; label: string }[] = [
+  { key: 'characters', label: '角色職業' },
   { key: 'enemies', label: '怪物庫' },
   { key: 'weapons', label: '武器與超武' },
   { key: 'passives', label: '被動道具' },
@@ -168,7 +171,8 @@ function renderContent(): void {
   const list = document.createElement('div');
   list.className = 'card-list';
 
-  if (activeTab === 'enemies') renderEnemies(list);
+  if (activeTab === 'characters') renderCharacters(list);
+  else if (activeTab === 'enemies') renderEnemies(list);
   else if (activeTab === 'weapons') renderWeapons(list);
   else if (activeTab === 'passives') renderPassives(list);
   else if (activeTab === 'events') renderEvents(list);
@@ -181,7 +185,8 @@ function renderContent(): void {
 
 function regenerateTab(key: CmsCollectionKey, count: number): void {
   if (!bundle) return;
-  if (key === 'enemies') bundle.enemies = generateRandomEnemies(count);
+  if (key === 'characters') bundle.characters = generateRandomCharacters(count, bundle);
+  else if (key === 'enemies') bundle.enemies = generateRandomEnemies(count);
   else if (key === 'weapons') bundle.weapons = generateRandomWeapons(count, bundle);
   else if (key === 'passives') bundle.passives = generateRandomPassives(count);
   else if (key === 'events') bundle.events = generateRandomEvents(count);
@@ -199,7 +204,24 @@ function regenerateTab(key: CmsCollectionKey, count: number): void {
 function addItem(key: CmsCollectionKey): void {
   if (!bundle) return;
   const ts = Date.now().toString(36).slice(-4);
-  if (key === 'enemies') {
+  if (key === 'characters') {
+    bundle.characters.push({
+      id: `char_${ts}`,
+      name: '新職業',
+      title: '試作戰士',
+      desc: '請編輯角色特色',
+      unlockCost: 100,
+      startWeapon: bundle.weapons[0]?.id ?? 'knife',
+      tint: '#ffffff',
+      moveSpeedBonus: 0,
+      areaBonus: 0,
+      cooldownBonus: 0,
+      damageBonus: 0,
+      xpBonus: 0,
+      barrelDamageMult: 1,
+      dashSlash: false,
+    });
+  } else if (key === 'enemies') {
     bundle.enemies.push({
       id: `mob_${ts}`,
       typeIndex: 0,
@@ -289,6 +311,43 @@ function makeCard(titleText: string, onDelete?: () => void): { card: HTMLElement
   grid.className = 'form-grid';
   card.appendChild(grid);
   return { card, grid };
+}
+
+function renderCharacters(list: HTMLElement): void {
+  const weaponOpts = bundle!.weapons.map((w) => ({ value: w.id, label: `${w.name} (${w.id})` }));
+  bundle!.characters.forEach((c, idx) => {
+    const { card, grid } = makeCard(`${c.name} — ${c.title} (${c.id})`, () => {
+      bundle!.characters.splice(idx, 1);
+      renderContent();
+    });
+    grid.append(
+      field('ID', c.id, 'text', (v) => (c.id = v)),
+      field('名稱', c.name, 'text', (v) => (c.name = v)),
+      field('稱號', c.title, 'text', (v) => (c.title = v)),
+      selectField('初始武器', c.startWeapon, weaponOpts, (v) => {
+        c.startWeapon = v as typeof c.startWeapon;
+      }),
+      field('解鎖魂晶 (0=免費)', c.unlockCost, 'number', (v) => (c.unlockCost = Number(v) || 0)),
+      field('角色色調 (Hex)', c.tint, 'text', (v) => (c.tint = v)),
+      field('移速加成 (0.15=+15%)', c.moveSpeedBonus, 'number', (v) => (c.moveSpeedBonus = Number(v) || 0)),
+      field('範圍加成', c.areaBonus, 'number', (v) => (c.areaBonus = Number(v) || 0)),
+      field('冷卻縮減 (0.15=-15%)', c.cooldownBonus, 'number', (v) => (c.cooldownBonus = Number(v) || 0)),
+      field('傷害加成', c.damageBonus, 'number', (v) => (c.damageBonus = Number(v) || 0)),
+      field('經驗加成', c.xpBonus, 'number', (v) => (c.xpBonus = Number(v) || 0)),
+      field('炸藥桶增傷倍率', c.barrelDamageMult, 'number', (v) => (c.barrelDamageMult = Number(v) || 1)),
+      selectField(
+        '衝刺附帶劍氣',
+        c.dashSlash ? '1' : '0',
+        [
+          { value: '0', label: '無' },
+          { value: '1', label: '啟用' },
+        ],
+        (v) => (c.dashSlash = v === '1'),
+      ),
+      field('職業說明', c.desc, 'text', (v) => (c.desc = v)),
+    );
+    list.appendChild(card);
+  });
 }
 
 function renderEnemies(list: HTMLElement): void {

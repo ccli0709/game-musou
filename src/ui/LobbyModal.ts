@@ -7,11 +7,12 @@ import {
   MetaSaveData,
   saveMetaSave,
 } from '../core/MetaSave.ts';
-import { GameContentBundle, StageConfig } from '../data/types.ts';
+import { CharacterConfig, GameContentBundle, StageConfig } from '../data/types.ts';
 
 export class LobbyModal {
   private readonly backdrop = document.getElementById('lobby-modal')!;
   private readonly soulsEl = document.getElementById('lobby-souls')!;
+  private readonly charListEl = document.getElementById('lobby-chars')!;
   private readonly stageListEl = document.getElementById('lobby-stages')!;
   private readonly diffBarEl = document.getElementById('lobby-diffs')!;
   private readonly talentListEl = document.getElementById('lobby-talents')!;
@@ -21,22 +22,27 @@ export class LobbyModal {
   private selectedDiff: DifficultyTier = 'NORMAL';
   private content: GameContentBundle | null = null;
   private save: MetaSaveData | null = null;
-  private onLaunch: ((stage: StageConfig, diff: DifficultyTier) => void) | null = null;
+  private onLaunch:
+    | ((stage: StageConfig, diff: DifficultyTier, char: CharacterConfig) => void)
+    | null = null;
 
   constructor() {
     this.startBtn.addEventListener('click', () => {
-      if (!this.content || !this.onLaunch) return;
+      if (!this.content || !this.save || !this.onLaunch) return;
       const stage = this.content.stageById[this.selectedStageId] ?? this.content.stages[0];
-      if (!stage) return;
+      const char =
+        this.content.characterById[this.save.selectedCharacterId] ??
+        this.content.characters[0];
+      if (!stage || !char) return;
       this.hide();
-      this.onLaunch(stage, this.selectedDiff);
+      this.onLaunch(stage, this.selectedDiff, char);
     });
   }
 
   show(
     content: GameContentBundle,
     save: MetaSaveData,
-    onLaunch: (stage: StageConfig, diff: DifficultyTier) => void,
+    onLaunch: (stage: StageConfig, diff: DifficultyTier, char: CharacterConfig) => void,
   ): void {
     this.content = content;
     this.save = save;
@@ -47,6 +53,9 @@ export class LobbyModal {
     }
     if (!isDifficultyUnlocked(save, this.selectedStageId, this.selectedDiff)) {
       this.selectedDiff = 'NORMAL';
+    }
+    if (!content.characterById[save.selectedCharacterId] && content.characters[0]) {
+      save.selectedCharacterId = content.characters[0].id;
     }
 
     this.render();
@@ -63,6 +72,48 @@ export class LobbyModal {
     const content = this.content;
 
     this.soulsEl.textContent = String(save.souls);
+
+    // 0. Render Characters
+    this.charListEl.innerHTML = '';
+    for (const c of content.characters) {
+      const unlocked =
+        c.unlockCost <= 0 || save.unlockedCharacters.includes(c.id);
+      const isSelected = save.selectedCharacterId === c.id;
+      const card = document.createElement('button');
+      card.className = 'stage-card';
+      if (isSelected) card.classList.add('active');
+      card.style.padding = '9px 11px';
+
+      const badgeText = unlocked
+        ? isSelected
+          ? '出擊中'
+          : '已解鎖'
+        : `${c.unlockCost} 魂晶`;
+      const badgeColor = unlocked ? '#7dd3fc' : '#fde047';
+
+      card.innerHTML = `
+        <div class="card-head">
+          <strong style="font-size:13px;color:${c.tint === '#ffffff' ? '#e6edf3' : c.tint}">${c.name} <span style="font-size:11px;opacity:0.75">(${c.title})</span></strong>
+          <span class="card-badge" style="color:${badgeColor}">${badgeText}</span>
+        </div>
+        <div style="font-size:11px;color:#9ca3af;margin-top:4px;line-height:1.35">${c.desc}</div>
+      `;
+
+      card.addEventListener('click', () => {
+        if (unlocked) {
+          save.selectedCharacterId = c.id;
+          saveMetaSave(save);
+          this.render();
+        } else if (save.souls >= c.unlockCost) {
+          save.souls -= c.unlockCost;
+          save.unlockedCharacters.push(c.id);
+          save.selectedCharacterId = c.id;
+          saveMetaSave(save);
+          this.render();
+        }
+      });
+      this.charListEl.appendChild(card);
+    }
 
     // 1. Render stages
     this.stageListEl.innerHTML = '';

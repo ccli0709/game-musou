@@ -66,12 +66,12 @@ export function rollUpgradeChoices(build: PlayerBuild, prng: PRNG): UpgradeChoic
         description: def.desc,
         apply: (b, p) => {
           b.passives[pId] = nextLv;
-          if (pId === 'might') b.damageMult = 1 + nextLv * 0.18;
-          else if (pId === 'haste') b.cooldownMult = Math.max(0.42, 1 - nextLv * 0.1);
-          else if (pId === 'area') b.areaMult = 1 + nextLv * 0.15;
+          if (pId === 'might') b.damageMult = b.baseDamageMult + nextLv * 0.18;
+          else if (pId === 'haste') b.cooldownMult = Math.max(0.35, b.baseCooldownMult - nextLv * 0.1);
+          else if (pId === 'area') b.areaMult = b.baseAreaMult + nextLv * 0.15;
           else if (pId === 'magnet') b.pickupRadius = Math.round(105 * (1 + nextLv * 0.35));
           else if (pId === 'swift') {
-            b.moveSpeedMult = 1 + nextLv * 0.12;
+            b.moveSpeedMult = b.baseMoveSpeedMult + nextLv * 0.12;
             p.speed = 240 * b.moveSpeedMult;
           } else if (pId === 'vitality') {
             p.maxHp += 25;

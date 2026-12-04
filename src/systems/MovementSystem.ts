@@ -40,6 +40,7 @@ export interface PlayerState {
   musou: number;
   maxMusou: number;
   slowMoTimer: number;
+  tint: number;
 }
 
 export interface MovementContext {

@@ -454,6 +454,7 @@ export class BatchRenderer {
         ep.y = gsy - z;
         ep.scaleX = player.facingLeft ? -1 : 1;
         ep.scaleY = 1;
+        ep.tint = player.tint;
         ep.alpha =
           player.invulnTimer > 0 ? (((elapsed * 24) | 0) & 1 ? 0.35 : 0.95) : 1;
         const frame = ((elapsed * 6) | 0) & 1;

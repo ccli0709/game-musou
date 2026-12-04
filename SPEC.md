@@ -232,11 +232,21 @@ Stage (Container)
   - 自動索敵扇形飛刀 + Fake-Z 拋物線爆破炸彈（AOE 擊飛 + 地面陰影縮放 + 爆破光環 VFX + 受擊閃白）。
   - 實作 `DamageTextPool` (`src/ecs/DamageTextPool.ts`) 與 `DamageTextRenderer` (`src/render/DamageTextRenderer.ts`)。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影，衝刺期間免疫毒沼/尖刺並撞飛小怪。
   - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M3：經驗系統、升級三選一與 HTML HUD** `[COMPLETED]`
   - `PickupPool` (`src/ecs/PickupPool.ts`) 實作經驗寶石、磁鐵、回血肉塊與 `>= 3500` Gem Merging 防溢池合併。
@@ -244,33 +254,63 @@ Stage (Container)
   - `GameState` (`src/core/GameState.ts`) 與 `UpgradeSystem` (`src/systems/UpgradeSystem.ts`) 實作等級曲線與動態 3 選 1 構築池。
   - `HudOverlay` (`src/ui/HudOverlay.ts`)、`LevelUpModal` (`src/ui/LevelUpModal.ts`，支援滑鼠與 `1/2/3` 鍵快選) 與 `Game Over` 重來迴圈。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影，衝刺期間免疫毒沼/尖刺並撞飛小怪。
   - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M4：6 武器 + 6 被動 + 超武合成 + 5 分鐘波次** `[COMPLETED]`
   - 資料驅動表：[weapons.ts](file:///d:/Repositories/game-musou/src/data/weapons.ts)、[passives.ts](file:///d:/Repositories/game-musou/src/data/passives.ts)、[waves.ts](file:///d:/Repositories/game-musou/src/data/waves.ts)。
   - `WeaponSystem` (`src/systems/WeaponSystem.ts`) 與 `CollisionSystem` (`src/systems/CollisionSystem.ts`) 支援 6 武器（飛刀、拋物線爆彈、護體飛輪、裂空重鞭、召雷術、迴旋戰斧）與 Lv.6 超武進化（含吸血、多連爆、常駐輪舞等）。
   - `WaveSpawner` (`src/systems/WaveSpawner.ts`) 實作 5 分鐘波次曲線、1:30/2:30/3:30 精英圍城與 4:30 Fake-Z 跳躍砸地 Boss 戰、Boss 血條與 Victory 結算。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影，衝刺期間免疫毒沼/尖刺並撞飛小怪。
   - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M5：打擊感調優與美術替換接口** `[COMPLETED]`
   - `SoundBank` (`src/audio/SoundBank.ts`)：Web Audio API 程式合成音效池，具分通道節流冷卻（`hit`, `explosion`, `lightning`, `gem`, `levelUp`, `playerHit`, `bossSlam`）防爆音與 `M` 鍵 / HUD 靜音切換。
   - Screen Shake 攝影機震動（爆彈、Boss 砸地、玩家受擊觸發，渲染端衰減不影響模擬座標）。
   - `AtlasLoader` (`src/render/AtlasLoader.ts`)：外部 PixiJS JSON Sprite Sheet 載入接口，支援逐幀 fallback 至 `createGrayboxAtlas()`。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影，衝刺期間免疫毒沼/尖刺並撞飛小怪。
   - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 
 ### 外部美術替換規範 (`AtlasLoader`)
@@ -342,52 +382,102 @@ public/data/
   - 建立 `public/data/*.json`（`enemies`, `weapons`, `passives`, `maps`, `events`, `stories`, `stages`）與執行期 `ContentLoader` (`src/data/ContentLoader.ts`)。
   - 實作 `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`)：支援 3 個漸進關卡、Normal/Hard/Hell 難度倍率與解鎖、5 種局外魂晶天賦強化與 URL `?stage=&diff=` 直連啟動。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影，衝刺期間免疫毒沼/尖刺並撞飛小怪。
   - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M7：多主題地圖、障礙物碰撞與事件/劇情引擎** `[COMPLETED]`
   - `MovementSystem` (`src/systems/MovementSystem.ts`) 支援競技場邊界鉗制與靜態圓形障礙物 $O(K_{obs})$ 推擠。
   - `BatchRenderer` (`src/render/BatchRenderer.ts`) 實作 `setMap()`：主題地面色調、紅色邊界警戒線與 2.5D 石柱障礙物渲染。
   - `EventRunner` (`src/systems/EventRunner.ts`) 與 `StoryOverlay` (`src/ui/StoryOverlay.ts`) 實現資料驅動戰場事件橫幅與開戰/Boss/通關對話腳本（支援 `Space` 推進 / `Esc` 跳過）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影，衝刺期間免疫毒沼/尖刺並撞飛小怪。
   - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M8：Vite CMS Middleware 與 `/admin.html` 基礎 CRUD** `[COMPLETED]`
   - 實作 `vite-plugin-cms.ts` (`GET /api/cms/all`, `PUT /api/cms/:collection`) 含跨表引用完整性校驗（檢查武器被動、關卡地圖/Boss/事件/劇情 ID）。
   - `vite.config.ts` 設定 Multi-Page 隔離打包（`dist/admin.html` 與 `dist/index.html` 完全分離）。
   - 建立 `admin.html`、`src/admin/cmsClient.ts`、`src/admin/adminMain.ts` 與 `src/admin/randomGenerator.ts` 實現 7 大分頁 CRUD、測試跳轉與「一鍵合理難度梯度隨機重新生成」（可自訂生成數量，含引用關聯與防重疊障礙物生成）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影，衝刺期間免疫毒沼/尖刺並撞飛小怪。
   - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M9：視覺化地圖擺設與關卡波次編排器** `[COMPLETED]`
   - `MapCanvasEditor` (`src/admin/MapCanvasEditor.ts`)：互動式 Canvas 擺放器（左鍵新增/拖曳石柱與水池、右鍵刪除、顯示競技場邊界與出生點安全區）。
   - `WaveTimelineEditor` (`src/admin/WaveTimelineEditor.ts`)：波次時間軸曲線預覽圖（顯示同屏目標數柱狀、HP 倍率折線、Boss 紅線與事件黃點）+ 波次區間編輯 + 帶難度參數一鍵啟動試玩 (`/index.html?stage=<id>&diff=<tier>`)。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影，衝刺期間免疫毒沼/尖刺並撞飛小怪。
   - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M10：互動式功能地形與可破壞障礙物系統** `[COMPLETED]`
   - 擴充 `MapObstacleKind` (`src/data/types.ts`) 支援 9 種類型（`pillar`, `pit`, `barrel`, `poison_swamp`, `spikes`, `ice`, `lava`, `heal_zone`, `wind_boost`）。
   - 實作 `HazardSystem` (`src/systems/HazardSystem.ts`)：Zero-GC `SpatialHashGrid` 週期掃描結算敵我皆傷、熔岩 4s 噴發 Fake-Z 擊飛、冰面慣性滑行、炸藥桶受擊引爆 AOE。
   - 擴充 `BatchRenderer` (`src/render/BatchRenderer.ts`) 動態渲染熔岩蓄熱/噴發與炸藥桶，並新增 `VfxParticlePool` (`src/ecs/VfxParticlePool.ts`) + `vfxLayer` 渲染中毒綠泡泡、受傷噴血、回復綠十字、疾風紋與火星粒子特效。
   - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
 - **M11：無雙主動技（Dash / 無雙亂舞）與進階怪物 AI（衝鋒怪 / 遠程法師）** `[COMPLETED]`
   - **主動閃避衝刺 (`Space` / `Shift`)**：`1.4s` CD，`0.22s` 高速衝刺 + `0.25s` 無敵幀 + 風紋殘影，衝刺期間免疫毒沼/尖刺並撞飛小怪。
   - **無雙亂舞 (`E` 鍵)**：擊殺累積無雙槽（100 滿槽），施放 `0.42s` 慢動作 + `540px` 全屏斬擊傷害 + 強制 Fake-Z 擊飛 (`480 vz`) + 強震動。
   - **衝鋒怪 (Charger)**：`EnemyPool` 新增 `aiKind/aiState/aiTimer`；進入 `260px` 蓄力 `0.8s`（地面紅線預警）後高速直線衝撞，撞石柱暈眩 `1.6s`、撞炸藥桶直接引爆。
   - **遠程法師 (Ranged)**：`ProjectilePool` 新增 `isEnemy` 旗標；保持 `210–340px` 距離發射慢速敵彈，可被石柱與炸藥桶攔截。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M12：多角色職業系統 (`characters.json` + CMS 分頁 + 魂晶解鎖)** `[COMPLETED]`
+  - 新增 `public/data/characters.json` 定義 4 位差異化角色（劍豪、爆破手、雷法師、影刃遊俠）與專屬機制（衝刺劍氣 `dashSlash`、炸藥桶 `2.5x` 增傷、經驗 `+25%` 等）。
+  - `MetaSave` (`src/core/MetaSave.ts`) 與 `LobbyModal` (`src/ui/LobbyModal.ts`) 支援大廳切換、魂晶解鎖與角色色調渲染 (`BatchRenderer`)。
+  - CMS (`/admin.html`) 與 `vite-plugin-cms.ts` 新增「角色職業」分頁 CRUD、武器 ID 引用校驗與隨機生成。
   - **驗收**：`tsc --noEmit && vite build` 通過。

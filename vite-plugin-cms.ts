@@ -11,6 +11,7 @@ const COLLECTIONS = [
   'events',
   'stories',
   'stages',
+  'characters',
 ] as const;
 
 type CollectionName = (typeof COLLECTIONS)[number];
@@ -57,6 +58,17 @@ async function validateReferences(
       const pId = w.evoTriggerPassive;
       if (typeof pId === 'string' && !passiveIds.has(pId)) {
         return `武器 "${w.id}" 引用的超武被動 "${pId}" 不存在於 passives.json`;
+      }
+    }
+  }
+
+  if (collection === 'characters') {
+    const weapons = (await readJson(dataDir, 'weapons')) as { id: string }[];
+    const weaponIds = new Set(weapons.map((w) => w.id));
+    for (const c of items) {
+      const wId = c.startWeapon;
+      if (typeof wId === 'string' && !weaponIds.has(wId)) {
+        return `角色 "${c.id}" 引用的初始武器 "${wId}" 不存在於 weapons.json`;
       }
     }
   }

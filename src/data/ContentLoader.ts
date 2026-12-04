@@ -1,4 +1,5 @@
 import {
+  CharacterConfig,
   EnemyConfig,
   GameContentBundle,
   GameEventConfig,
@@ -16,15 +17,17 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 export async function loadGameContent(): Promise<GameContentBundle> {
-  const [enemies, weapons, passives, maps, events, stories, stages] = await Promise.all([
-    fetchJson<EnemyConfig[]>('/data/enemies.json'),
-    fetchJson<WeaponJsonConfig[]>('/data/weapons.json'),
-    fetchJson<PassiveJsonConfig[]>('/data/passives.json'),
-    fetchJson<MapConfig[]>('/data/maps.json'),
-    fetchJson<GameEventConfig[]>('/data/events.json'),
-    fetchJson<StoryConfig[]>('/data/stories.json'),
-    fetchJson<StageConfig[]>('/data/stages.json'),
-  ]);
+  const [enemies, weapons, passives, maps, events, stories, stages, characters] =
+    await Promise.all([
+      fetchJson<EnemyConfig[]>('/data/enemies.json'),
+      fetchJson<WeaponJsonConfig[]>('/data/weapons.json'),
+      fetchJson<PassiveJsonConfig[]>('/data/passives.json'),
+      fetchJson<MapConfig[]>('/data/maps.json'),
+      fetchJson<GameEventConfig[]>('/data/events.json'),
+      fetchJson<StoryConfig[]>('/data/stories.json'),
+      fetchJson<StageConfig[]>('/data/stages.json'),
+      fetchJson<CharacterConfig[]>('/data/characters.json'),
+    ]);
 
   stages.sort((a, b) => a.order - b.order);
 
@@ -47,6 +50,9 @@ export async function loadGameContent(): Promise<GameContentBundle> {
   const stageById: Record<string, StageConfig> = {};
   for (const s of stages) stageById[s.id] = s;
 
+  const characterById: Record<string, CharacterConfig> = {};
+  for (const c of characters) characterById[c.id] = c;
+
   return {
     enemies,
     weapons,
@@ -55,11 +61,13 @@ export async function loadGameContent(): Promise<GameContentBundle> {
     events,
     stories,
     stages,
+    characters,
     enemyById,
     enemyByTypeIndex,
     mapById,
     eventById,
     storyById,
     stageById,
+    characterById,
   };
 }

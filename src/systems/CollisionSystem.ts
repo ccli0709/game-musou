@@ -249,6 +249,7 @@ export function updateCollisionSystem(
   map?: MapConfig,
   hazard?: HazardSystem,
   vfx?: VfxParticlePool,
+  barrelDmgMult = 1,
 ): boolean {
   const obstacles = map?.obstacles;
   let bossKilled = false;
@@ -293,7 +294,7 @@ export function updateCollisionSystem(
         if (bombHitObs !== -1 && map && hazard) {
           hazard.damageBarrel(
             bombHitObs,
-            projectiles.damage[p],
+            projectiles.damage[p] * barrelDmgMult,
             map,
             player,
             enemies,
@@ -371,7 +372,7 @@ export function updateCollisionSystem(
         if (map && hazard) {
           hazard.damageBarrel(
             obsHit,
-            projectiles.damage[p],
+            projectiles.damage[p] * barrelDmgMult,
             map,
             player,
             enemies,
@@ -488,7 +489,7 @@ export function updateCollisionSystem(
         if (map && hazard) {
           hazard.damageBarrel(
             obsHit,
-            projectiles.damage[p],
+            projectiles.damage[p] * barrelDmgMult,
             map,
             player,
             enemies,

@@ -1,4 +1,5 @@
 import {
+  CharacterConfig,
   EnemyConfig,
   GameEventConfig,
   MapConfig,
@@ -469,5 +470,48 @@ export function generateRandomStages(
     });
   }
 
+  return result;
+}
+
+const CHAR_ARCHETYPES = [
+  { name: '劍豪', title: '疾風劍聖', weapon: 'whip' as const, tint: '#ffffff', spd: 0.15, area: 0, cd: 0, dmg: 0, xp: 0, barrel: 1, dashSlash: true },
+  { name: '爆破手', title: '狂熱火藥師', weapon: 'bomb' as const, tint: '#fb923c', spd: 0, area: 0.25, cd: 0, dmg: 0, xp: 0, barrel: 2.5, dashSlash: false },
+  { name: '雷法師', title: '九天雷使', weapon: 'lightning' as const, tint: '#c084fc', spd: 0, area: 0, cd: 0.15, dmg: 0, xp: 0.25, barrel: 1, dashSlash: false },
+  { name: '影刃遊俠', title: '千刃獵手', weapon: 'knife' as const, tint: '#34d399', spd: 0.08, area: 0, cd: 0, dmg: 0.12, xp: 0, barrel: 1, dashSlash: false },
+  { name: '血月武僧', title: '輪舞宗師', weapon: 'orbit' as const, tint: '#f43f5e', spd: 0.05, area: 0.15, cd: 0.05, dmg: 0.08, xp: 0, barrel: 1, dashSlash: false },
+  { name: '死神獵人', title: '風暴收割者', weapon: 'boomerang' as const, tint: '#2dd4bf', spd: 0.1, area: 0.1, cd: 0.1, dmg: 0.05, xp: 0.1, barrel: 1, dashSlash: false },
+];
+
+export function generateRandomCharacters(
+  count: number,
+  bundle: CmsBundle,
+): CharacterConfig[] {
+  const n = Math.max(1, Math.min(10, count));
+  const ts = Date.now().toString(36).slice(-3);
+  const validWeapons = new Set(bundle.weapons.map((w) => w.id));
+  const fallbackW = bundle.weapons[0]?.id ?? 'knife';
+
+  const result: CharacterConfig[] = [];
+  for (let i = 0; i < n; i++) {
+    const base = CHAR_ARCHETYPES[i % CHAR_ARCHETYPES.length];
+    const startWeapon = validWeapons.has(base.weapon) ? base.weapon : fallbackW;
+    const unlockCost = i === 0 ? 0 : 80 + i * 50;
+    result.push({
+      id: i === 0 ? 'kensei' : `char_${ts}_${i}`,
+      name: i < CHAR_ARCHETYPES.length ? base.name : `${base.name} #${i + 1}`,
+      title: base.title,
+      desc: `初始武器「${startWeapon}」，解鎖消耗 ${unlockCost} 魂晶。`,
+      unlockCost,
+      startWeapon,
+      tint: base.tint,
+      moveSpeedBonus: base.spd,
+      areaBonus: base.area,
+      cooldownBonus: base.cd,
+      damageBonus: base.dmg,
+      xpBonus: base.xp,
+      barrelDamageMult: base.barrel,
+      dashSlash: base.dashSlash,
+    });
+  }
   return result;
 }

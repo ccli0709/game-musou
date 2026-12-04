@@ -39,6 +39,8 @@ export interface MetaSaveData {
   unlockedOrder: number;
   clearedDiffs: Record<string, DifficultyTier[]>;
   talents: Record<MetaTalentId, number>;
+  unlockedCharacters: string[];
+  selectedCharacterId: string;
 }
 
 const SAVE_KEY = 'musou_save_v1';
@@ -59,6 +61,8 @@ export function loadMetaSave(): MetaSaveData {
           greed: parsed.talents?.greed ?? 0,
           magnet: parsed.talents?.magnet ?? 0,
         },
+        unlockedCharacters: parsed.unlockedCharacters ?? ['kensei'],
+        selectedCharacterId: parsed.selectedCharacterId ?? 'kensei',
       };
     }
   } catch {
@@ -70,6 +74,8 @@ export function loadMetaSave(): MetaSaveData {
     unlockedOrder: 1,
     clearedDiffs: {},
     talents: { might: 0, vitality: 0, swift: 0, greed: 0, magnet: 0 },
+    unlockedCharacters: ['kensei'],
+    selectedCharacterId: 'kensei',
   };
 }
 
