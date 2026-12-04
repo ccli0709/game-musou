@@ -1,4 +1,5 @@
 import { SoundBank } from '../audio/SoundBank.ts';
+import { DMG_SRC_HAZARD } from '../core/GameState.ts';
 import { PRNG } from '../core/PRNG.ts';
 import {
   isObstacleBlockingMove,
@@ -169,6 +170,7 @@ export class HazardSystem {
     sound: SoundBank,
     feedback: CombatFeedback,
     vfx?: VfxParticlePool,
+    damageStats?: Float64Array,
   ): boolean {
     const obstacles = map.obstacles;
     if (obstacles.length === 0) {
@@ -271,6 +273,8 @@ export class HazardSystem {
                   enemies,
                   texts,
                   true,
+                  damageStats,
+                  DMG_SRC_HAZARD,
                 )
               ) {
                 DEAD_BUF[barrelDeadCount++] = eIdx;
@@ -421,7 +425,7 @@ export class HazardSystem {
             vfx.emitBurst(VFX_POISON, enemies.x[eIdx], enemies.y[eIdx], enemies.z[eIdx], 1);
           }
           const dmg = 8 + enemies.maxHp[eIdx] * 0.005;
-          if (applyEnemyDamage(eIdx, dmg, 0, 0, 0, enemies, texts)) {
+          if (applyEnemyDamage(eIdx, dmg, 0, 0, 0, enemies, texts, false, damageStats, DMG_SRC_HAZARD)) {
             DEAD_BUF[deadCount++] = eIdx;
           }
         } else if (k === 'spikes') {
@@ -440,6 +444,9 @@ export class HazardSystem {
               0,
               enemies,
               texts,
+              false,
+              damageStats,
+              DMG_SRC_HAZARD,
             )
           ) {
             DEAD_BUF[deadCount++] = eIdx;
@@ -448,7 +455,7 @@ export class HazardSystem {
           if (vfx && h < vfxCap) {
             vfx.emitBurst(VFX_FIRE, enemies.x[eIdx], enemies.y[eIdx], enemies.z[eIdx], 2);
           }
-          if (applyEnemyDamage(eIdx, 35, 0, 0, 300, enemies, texts, true)) {
+          if (applyEnemyDamage(eIdx, 35, 0, 0, 300, enemies, texts, true, damageStats, DMG_SRC_HAZARD)) {
             DEAD_BUF[deadCount++] = eIdx;
           }
         }

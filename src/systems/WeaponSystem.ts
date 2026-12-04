@@ -1,5 +1,13 @@
 import { SoundBank } from '../audio/SoundBank.ts';
-import { PlayerBuild } from '../core/GameState.ts';
+import {
+  DMG_SRC_BOMB,
+  DMG_SRC_BOOMERANG,
+  DMG_SRC_KNIFE,
+  DMG_SRC_LIGHTNING,
+  DMG_SRC_ORBIT,
+  DMG_SRC_WHIP,
+  PlayerBuild,
+} from '../core/GameState.ts';
 import { PRNG } from '../core/PRNG.ts';
 import { DamageTextPool } from '../ecs/DamageTextPool.ts';
 import { EnemyPool } from '../ecs/EnemyPool.ts';
@@ -97,6 +105,7 @@ export class WeaponSystem {
           ttl: 0.9,
           pierce,
           rotation: a,
+          sourceId: DMG_SRC_KNIFE,
         });
       }
     }
@@ -139,6 +148,7 @@ export class WeaponSystem {
           aoeRadius: (isEvo ? 170 : 110 * (1 + (bombLv - 1) * 0.12)) * build.areaMult,
           ttl: flightTime + 0.1,
           pierce: 1,
+          sourceId: DMG_SRC_BOMB,
         });
       }
     }
@@ -193,6 +203,7 @@ export class WeaponSystem {
           rotation: dir < 0 ? Math.PI : 0,
           hitCooldown: 0.25,
           lifesteal,
+          sourceId: DMG_SRC_WHIP,
         });
       }
     }
@@ -244,6 +255,8 @@ export class WeaponSystem {
                 enemies,
                 texts,
                 true,
+                build.damageStats,
+                DMG_SRC_LIGHTNING,
               )
             ) {
               DEAD_BUF[deadCount++] = eIdx;
@@ -299,6 +312,7 @@ export class WeaponSystem {
           ttl: 2.0,
           pierce: -1,
           hitCooldown: 0.25,
+          sourceId: DMG_SRC_BOOMERANG,
         });
       }
     }
@@ -364,6 +378,7 @@ export class WeaponSystem {
         pierce: -1,
         rotation: phaseAngle, // phase offset stored in rotation
         hitCooldown: 0.25,
+        sourceId: DMG_SRC_ORBIT,
       });
     }
   }

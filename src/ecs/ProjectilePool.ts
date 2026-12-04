@@ -26,6 +26,7 @@ export interface ProjectileSpawnParams {
   hitCooldown?: number;
   lifesteal?: number;
   isEnemy?: boolean;
+  sourceId?: number;
 }
 
 /**
@@ -54,6 +55,7 @@ export class ProjectilePool {
   public readonly pierce = new Int16Array(MAX_PROJECTILES);
   public readonly lastHit = new Int32Array(MAX_PROJECTILES);
   public readonly isEnemy = new Uint8Array(MAX_PROJECTILES);
+  public readonly sourceId = new Uint8Array(MAX_PROJECTILES);
 
   spawn(p: ProjectileSpawnParams): number {
     if (this.count >= MAX_PROJECTILES) return -1;
@@ -79,6 +81,7 @@ export class ProjectilePool {
     this.pierce[i] = p.pierce;
     this.lastHit[i] = -1;
     this.isEnemy[i] = p.isEnemy ? 1 : 0;
+    this.sourceId[i] = p.sourceId ?? 0;
 
     return i;
   }
@@ -107,6 +110,7 @@ export class ProjectilePool {
     this.pierce[i] = this.pierce[last];
     this.lastHit[i] = this.lastHit[last];
     this.isEnemy[i] = this.isEnemy[last];
+    this.sourceId[i] = this.sourceId[last];
   }
 
   clear(): void {

@@ -11,6 +11,25 @@ export type GamePhase =
   | 'VICTORY'
   | 'GAME_OVER';
 
+export const DMG_SRC_KNIFE = 0;
+export const DMG_SRC_BOMB = 1;
+export const DMG_SRC_ORBIT = 2;
+export const DMG_SRC_WHIP = 3;
+export const DMG_SRC_LIGHTNING = 4;
+export const DMG_SRC_BOOMERANG = 5;
+export const DMG_SRC_MUSOU = 6;
+export const DMG_SRC_HAZARD = 7;
+export const DMG_SRC_COUNT = 8;
+
+export const WEAPON_ID_TO_SRC: Record<WeaponId, number> = {
+  knife: DMG_SRC_KNIFE,
+  bomb: DMG_SRC_BOMB,
+  orbit: DMG_SRC_ORBIT,
+  whip: DMG_SRC_WHIP,
+  lightning: DMG_SRC_LIGHTNING,
+  boomerang: DMG_SRC_BOOMERANG,
+};
+
 export interface PlayerBuild {
   level: number;
   xp: number;
@@ -29,6 +48,7 @@ export interface PlayerBuild {
   baseMoveSpeedMult: number;
   weapons: Record<WeaponId, number>;
   passives: Record<PassiveId, number>;
+  damageStats: Float64Array;
 }
 
 export function createInitialBuild(
@@ -79,5 +99,6 @@ export function createInitialBuild(
       swift: 0,
       vitality: 0,
     },
+    damageStats: new Float64Array(DMG_SRC_COUNT),
   };
 }

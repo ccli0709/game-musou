@@ -1,7 +1,7 @@
 import { Application } from 'pixi.js';
 import { SoundBank } from './audio/SoundBank.ts';
 import { GameLoop } from './core/GameLoop.ts';
-import { createInitialBuild, GamePhase } from './core/GameState.ts';
+import { createInitialBuild, DMG_SRC_MUSOU, GamePhase } from './core/GameState.ts';
 import { InputManager } from './core/InputManager.ts';
 import {
   DIFFICULTY_MAP,
@@ -36,6 +36,7 @@ import { WeaponSystem } from './systems/WeaponSystem.ts';
 import { HudOverlay } from './ui/HudOverlay.ts';
 import { LevelUpModal } from './ui/LevelUpModal.ts';
 import { LobbyModal } from './ui/LobbyModal.ts';
+import { PauseModal, renderDpsBarsHtml } from './ui/PauseModal.ts';
 import { StoryOverlay } from './ui/StoryOverlay.ts';
 
 async function bootstrap(): Promise<void> {
@@ -87,6 +88,7 @@ async function bootstrap(): Promise<void> {
   const gameOverModal = document.getElementById('gameover-modal')!;
   const endTitleEl = document.getElementById('end-title')!;
   const gameOverStats = document.getElementById('gameover-stats')!;
+  const dpsBreakdownEl = document.getElementById('dps-breakdown')!;
   const muteBtn = document.getElementById('btn-mute')!;
   const eventToast = document.getElementById('event-toast')!;
 
@@ -138,8 +140,30 @@ async function bootstrap(): Promise<void> {
     muteBtn.textContent = muted ? 'SFX: OFF' : 'SFX: ON';
   };
   muteBtn.addEventListener('click', toggleMute);
+  const togglePause = (): void => {
+    if (phase === 'PLAYING') {
+      phase = 'PAUSED';
+      pauseModal.show(
+        player,
+        build,
+        activeChar,
+        activeStage,
+        activeMap,
+        DIFFICULTY_MAP[activeDiff],
+        content,
+        elapsed,
+      );
+    } else if (phase === 'PAUSED') {
+      pauseModal.hide();
+      phase = 'PLAYING';
+    }
+  };
+  const pauseModal = new PauseModal(togglePause);
+
+  document.getElementById('btn-pause')?.addEventListener('click', togglePause);
   window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyM' && !e.repeat) toggleMute();
+    else if (e.code === 'KeyQ' && !e.repeat) togglePause();
   });
 
   const spawnDebugRing = (count: number): void => {
@@ -237,6 +261,7 @@ async function bootstrap(): Promise<void> {
     hud.updateFast(player, build, elapsed, bossInfo);
     gameOverModal.classList.remove('open');
     levelUpModal.hide();
+    pauseModal.hide();
 
     playStoryHook(stage.storyHooks?.onStart, () => {
       phase = 'PLAYING';
@@ -247,6 +272,7 @@ async function bootstrap(): Promise<void> {
     phase = 'LOBBY';
     gameOverModal.classList.remove('open');
     levelUpModal.hide();
+    pauseModal.hide();
     storyOverlay.hide();
     lobbyModal.show(content, metaSave, startStage);
   };
@@ -315,6 +341,7 @@ async function bootstrap(): Promise<void> {
     const min = String(Math.floor(elapsed / 60)).padStart(2, '0');
     const sec = String(Math.floor(elapsed % 60)).padStart(2, '0');
     gameOverStats.textContent = `${activeStage.name} (${diffCfg.label}) ・ 存活 ${min}:${sec} ・ 擊殺 ${player.kills} ・ 獲得 ${earnedSouls} 魂晶`;
+    dpsBreakdownEl.innerHTML = renderDpsBarsHtml(build, elapsed);
     gameOverModal.classList.add('open');
   };
 
@@ -361,6 +388,7 @@ async function bootstrap(): Promise<void> {
             pierce: -1,
             rotation: angle,
             hitCooldown: 0.25,
+            sourceId: DMG_SRC_MUSOU,
           });
         }
       }
@@ -379,6 +407,7 @@ async function bootstrap(): Promise<void> {
           sound,
           feedback,
           vfxParticles,
+          build.damageStats,
         );
         showToast('⚡ 無雙亂舞！！');
       }
@@ -436,6 +465,7 @@ async function bootstrap(): Promise<void> {
         sound,
         feedback,
         vfxParticles,
+        build.damageStats,
       );
 
       updateMovementSystem(simDt, player, input.moveX, input.moveY, enemies, grid, {
@@ -479,6 +509,7 @@ async function bootstrap(): Promise<void> {
           hazardSystem,
           vfxParticles,
           build.barrelDamageMult,
+          build.damageStats,
         ) ||
         hazardBossKilled ||
         musouBossKilled;

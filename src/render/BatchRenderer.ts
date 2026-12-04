@@ -71,6 +71,7 @@ export class BatchRenderer {
   private readonly entityLayer: ParticleContainer;
   private readonly projectileLayer: ParticleContainer;
   private readonly vfxLayer: ParticleContainer;
+  private readonly playerOverlayGraphics = new Graphics();
 
   private readonly shadowPool: Particle[] = [];
   private readonly pickupPool: Particle[] = [];
@@ -226,6 +227,7 @@ export class BatchRenderer {
     this.worldContainer.addChild(this.entityLayer);
     this.worldContainer.addChild(this.projectileLayer);
     this.worldContainer.addChild(this.vfxLayer);
+    this.worldContainer.addChild(this.playerOverlayGraphics);
   }
 
   setMap(map: MapConfig): void {
@@ -454,7 +456,12 @@ export class BatchRenderer {
         ep.y = gsy - z;
         ep.scaleX = player.facingLeft ? -1 : 1;
         ep.scaleY = 1;
-        ep.tint = player.tint;
+        const musouReady = player.musou >= player.maxMusou;
+        if (musouReady) {
+          ep.tint = ((elapsed * 10) | 0) % 2 === 0 ? 0xff7a7a : 0xffa6a6;
+        } else {
+          ep.tint = player.tint;
+        }
         ep.alpha =
           player.invulnTimer > 0 ? (((elapsed * 24) | 0) & 1 ? 0.35 : 0.95) : 1;
         const frame = ((elapsed * 6) | 0) & 1;
@@ -675,6 +682,70 @@ export class BatchRenderer {
     this.entityLayer.update();
     this.projectileLayer.update();
     this.vfxLayer.update();
+    this.renderPlayerStatusIcons(camX, camY, halfW, halfH, player, elapsed);
+  }
+
+  private renderPlayerStatusIcons(
+    camX: number,
+    camY: number,
+    halfW: number,
+    halfH: number,
+    player: PlayerState,
+    elapsed: number,
+  ): void {
+    const pg = this.playerOverlayGraphics;
+    pg.clear();
+
+    const psx = player.x - camX + halfW;
+    const pby = (player.y - camY) * PERSPECTIVE_Y_SCALE + halfH - player.z;
+
+    // 1. Musou Ready: Anger mark (💢) above head
+    if (player.musou >= player.maxMusou) {
+      const pulse = 1 + Math.sin(elapsed * 14) * 0.16;
+      const ax = psx + 14;
+      const ay = pby - 42;
+      const r = 5.5 * pulse;
+      const d = 2.2 * pulse;
+
+      // 4 inward-curved corners forming 💢
+      pg.moveTo(ax - r, ay - d);
+      pg.lineTo(ax - d, ay - d);
+      pg.lineTo(ax - d, ay - r);
+
+      pg.moveTo(ax + r, ay - d);
+      pg.lineTo(ax + d, ay - d);
+      pg.lineTo(ax + d, ay - r);
+
+      pg.moveTo(ax - r, ay + d);
+      pg.lineTo(ax - d, ay + d);
+      pg.lineTo(ax - d, ay + r);
+
+      pg.moveTo(ax + r, ay + d);
+      pg.lineTo(ax + d, ay + d);
+      pg.lineTo(ax + d, ay + r);
+
+      pg.stroke({ color: 0xef4444, width: 2.2 });
+    }
+
+    // 2. Post-dash recovery: Panting puff & sweat drop
+    if (player.dashTimer <= 0 && player.dashCooldown > 0) {
+      const dir = player.facingLeft ? -1 : 1;
+      const phase = (elapsed * 4.5) % 1;
+      const puffX = psx + dir * (13 + phase * 10);
+      const puffY = pby - 20 - phase * 6;
+      const alpha = Math.max(0.15, 1 - phase);
+
+      // Breath puff lines & cloud
+      pg.circle(puffX, puffY, 3.5 + phase * 2.5);
+      pg.fill({ color: 0xe0f2fe, alpha: alpha * 0.75 });
+      pg.stroke({ color: 0x7dd3fc, width: 1.2, alpha });
+
+      // Sweat drop on opposite side of head
+      const dropX = psx - dir * 13;
+      const dropY = pby - 34 + phase * 7;
+      pg.ellipse(dropX, dropY, 2.2, 3.5);
+      pg.fill({ color: 0x38bdf8, alpha: alpha * 0.9 });
+    }
   }
 
   private renderDynamicHazards(

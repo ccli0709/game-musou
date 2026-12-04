@@ -1,4 +1,5 @@
 import { SoundBank } from '../audio/SoundBank.ts';
+import { DMG_SRC_MUSOU } from '../core/GameState.ts';
 import { PRNG } from '../core/PRNG.ts';
 import { MapConfig, MapObstacle } from '../data/types.ts';
 import { DamageTextPool } from '../ecs/DamageTextPool.ts';
@@ -40,8 +41,14 @@ export function applyEnemyDamage(
   enemies: EnemyPool,
   texts: DamageTextPool,
   isCrit = false,
+  damageStats?: Float64Array,
+  sourceId?: number,
 ): boolean {
   if (enemies.hp[idx] <= 0) return false;
+  const dealt = Math.min(enemies.hp[idx], dmg);
+  if (damageStats && sourceId !== undefined) {
+    damageStats[sourceId] += dealt;
+  }
   enemies.hp[idx] -= dmg;
   enemies.flashTimer[idx] = 0.09;
 
@@ -117,6 +124,7 @@ export function triggerMusouBurst(
   sound: SoundBank,
   feedback: CombatFeedback,
   vfx?: VfxParticlePool,
+  damageStats?: Float64Array,
 ): boolean {
   if (player.musou < player.maxMusou) return false;
   player.musou = 0;
@@ -160,6 +168,8 @@ export function triggerMusouBurst(
         enemies,
         texts,
         true,
+        damageStats,
+        DMG_SRC_MUSOU,
       )
     ) {
       DEAD_BUF[deadCount++] = eIdx;
@@ -250,6 +260,7 @@ export function updateCollisionSystem(
   hazard?: HazardSystem,
   vfx?: VfxParticlePool,
   barrelDmgMult = 1,
+  damageStats?: Float64Array,
 ): boolean {
   const obstacles = map?.obstacles;
   let bossKilled = false;
@@ -310,6 +321,7 @@ export function updateCollisionSystem(
         }
         const aoe = projectiles.aoeRadius[p];
         const dmg = projectiles.damage[p];
+        const srcId = projectiles.sourceId[p];
         const hits = grid.queryRadius(px, py, aoe, enemies.x, enemies.y, HIT_QUERY_BUF);
         let deadCount = 0;
 
@@ -328,6 +340,8 @@ export function updateCollisionSystem(
               enemies,
               texts,
               true,
+              damageStats,
+              srcId,
             )
           ) {
             DEAD_BUF[deadCount++] = eIdx;
@@ -435,6 +449,8 @@ export function updateCollisionSystem(
               enemies,
               texts,
               kind === PROJ_KIND_SLASH,
+              damageStats,
+              projectiles.sourceId[p],
             )
           ) {
             DEAD_BUF[deadCount++] = eIdx;
@@ -528,6 +544,9 @@ export function updateCollisionSystem(
             0,
             enemies,
             texts,
+            false,
+            damageStats,
+            projectiles.sourceId[p],
           );
           if (killed) {
             if (handleEnemyDeath(eIdx, enemies, pickups, prng, player)) {
