@@ -31,12 +31,36 @@ export interface PassiveJsonConfig {
   desc: string;
 }
 
+export type MapObstacleKind =
+  | 'pillar'
+  | 'pit'
+  | 'barrel'
+  | 'poison_swamp'
+  | 'spikes'
+  | 'ice'
+  | 'lava'
+  | 'heal_zone'
+  | 'wind_boost';
+
 export interface MapObstacle {
   x: number;
   y: number;
   radius: number;
-  kind?: 'pillar' | 'pit';
+  kind?: MapObstacleKind;
+  blocksMovement?: boolean;
   blocksProjectiles?: boolean;
+}
+
+export function isObstacleBlockingMove(obs: MapObstacle): boolean {
+  if (obs.blocksMovement !== undefined) return obs.blocksMovement;
+  const k = obs.kind ?? 'pillar';
+  return k === 'pillar' || k === 'pit' || k === 'barrel';
+}
+
+export function isObstacleBlockingProj(obs: MapObstacle): boolean {
+  if (obs.blocksProjectiles !== undefined) return obs.blocksProjectiles;
+  const k = obs.kind ?? 'pillar';
+  return k === 'pillar' || k === 'barrel';
 }
 
 export type FloorStyleId = 'grass' | 'sand' | 'badlands' | 'old_tile';

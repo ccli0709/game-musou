@@ -1,4 +1,11 @@
-import { FloorStyleId, MapConfig, MapObstacle } from '../data/types.ts';
+import {
+  FloorStyleId,
+  isObstacleBlockingMove,
+  isObstacleBlockingProj,
+  MapConfig,
+  MapObstacle,
+  MapObstacleKind,
+} from '../data/types.ts';
 import {
   createFloorTextureCanvas,
   drawFloorTileVariant,
@@ -19,7 +26,7 @@ export function createMapCanvasEditor(
   wrap.style.paddingTop = '10px';
   wrap.style.borderTop = '1px solid rgba(255,255,255,0.08)';
 
-  let activeKind: 'pillar' | 'pit' = 'pillar';
+  let activeKind: MapObstacleKind = 'pillar';
   let activeRadius = 36;
   let draggingIdx = -1;
 
@@ -162,9 +169,20 @@ export function createMapCanvasEditor(
   kindSel.innerHTML = `
     <option value="pillar">石柱 (擋人 + 擋子彈)</option>
     <option value="pit">水池 (僅擋人，子彈可過)</option>
+    <option value="barrel">炸藥桶 (擋人+擋子彈，打爆 AOE)</option>
+    <option value="poison_swamp">毒沼澤 (可過，減速+中毒扣血)</option>
+    <option value="spikes">尖刺地 (可過，高頻穿刺+擊退)</option>
+    <option value="ice">滑行冰面 (可過，加速+慣性滑行)</option>
+    <option value="lava">間歇熔岩 (可過，週期噴發擊飛)</option>
+    <option value="heal_zone">靈脈回復陣 (可過，站立回血)</option>
+    <option value="wind_boost">加速風場 (可過，短暫衝刺)</option>
   `;
   kindSel.addEventListener('change', () => {
-    activeKind = kindSel.value === 'pit' ? 'pit' : 'pillar';
+    activeKind = kindSel.value as MapObstacleKind;
+    if (activeKind === 'barrel') {
+      activeRadius = 24;
+      radInput.value = '24';
+    }
   });
 
   const radLabel = document.createElement('span');
@@ -294,13 +312,26 @@ export function createMapCanvasEditor(
     ctx.arc(center.cx, center.cy, 4, 0, Math.PI * 2);
     ctx.fill();
 
+    const KIND_COLORS: Record<MapObstacleKind, [string, string]> = {
+      pillar: ['#64748b', '#cbd5e1'],
+      pit: ['rgba(3, 105, 161, 0.72)', '#38bdf8'],
+      barrel: ['#dc2626', '#fef08a'],
+      poison_swamp: ['rgba(77, 124, 15, 0.75)', '#a3e635'],
+      spikes: ['rgba(82, 82, 91, 0.85)', '#f87171'],
+      ice: ['rgba(14, 165, 233, 0.45)', '#bae6fd'],
+      lava: ['rgba(234, 88, 12, 0.65)', '#fdba74'],
+      heal_zone: ['rgba(22, 163, 74, 0.45)', '#86efac'],
+      wind_boost: ['rgba(13, 148, 136, 0.45)', '#5eead4'],
+    };
+
     // Obstacles
     for (const obs of map.obstacles) {
       const p = worldToCanvas(obs.x, obs.y);
       const r = Math.max(4, obs.radius * scale);
-      const isPit = obs.kind === 'pit';
-      ctx.fillStyle = isPit ? 'rgba(3, 105, 161, 0.72)' : '#64748b';
-      ctx.strokeStyle = isPit ? '#38bdf8' : '#cbd5e1';
+      const k = obs.kind ?? 'pillar';
+      const [fill, stroke] = KIND_COLORS[k] ?? KIND_COLORS.pillar;
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(p.cx, p.cy, r, 0, Math.PI * 2);
@@ -321,7 +352,8 @@ export function createMapCanvasEditor(
         y: wy,
         radius: activeRadius,
         kind: activeKind,
-        blocksProjectiles: activeKind === 'pillar',
+        blocksMovement: isObstacleBlockingMove({ x: 0, y: 0, radius: 0, kind: activeKind }),
+        blocksProjectiles: isObstacleBlockingProj({ x: 0, y: 0, radius: 0, kind: activeKind }),
       };
       map.obstacles.push(obs);
       draggingIdx = map.obstacles.length - 1;

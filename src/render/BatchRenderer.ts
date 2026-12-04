@@ -7,6 +7,7 @@ import {
   TilingSprite,
 } from 'pixi.js';
 import { MapConfig } from '../data/types.ts';
+import { HazardSystem } from '../systems/HazardSystem.ts';
 import { createFloorTextureCanvas } from './FloorGenerator.ts';
 import {
   ENEMY_FLAG_BOSS,
@@ -31,6 +32,14 @@ import {
   PROJ_KIND_SLASH,
   ProjectilePool,
 } from '../ecs/ProjectilePool.ts';
+import {
+  MAX_VFX_PARTICLES,
+  VFX_BLOOD,
+  VFX_FIRE,
+  VFX_HEAL,
+  VFX_POISON,
+  VfxParticlePool,
+} from '../ecs/VfxParticlePool.ts';
 import { PERSPECTIVE_Y_SCALE, PlayerState } from '../systems/MovementSystem.ts';
 import { GameAtlas } from './AtlasGenerator.ts';
 
@@ -46,15 +55,18 @@ export class BatchRenderer {
   public readonly worldContainer = new Container();
   private readonly ground: TilingSprite;
   private readonly decorGraphics = new Graphics();
+  private readonly dynamicDecorGraphics = new Graphics();
   private readonly shadowLayer: ParticleContainer;
   private readonly pickupLayer: ParticleContainer;
   private readonly entityLayer: ParticleContainer;
   private readonly projectileLayer: ParticleContainer;
+  private readonly vfxLayer: ParticleContainer;
 
   private readonly shadowPool: Particle[] = [];
   private readonly pickupPool: Particle[] = [];
   private readonly entityPool: Particle[] = [];
   private readonly projectilePool: Particle[] = [];
+  private readonly vfxPool: Particle[] = [];
 
   // O(N) Y-Bucket Counting Sort buffers (zero per-frame allocation)
   private readonly bucketCounts = new Int32Array(Y_BUCKETS);
@@ -122,6 +134,16 @@ export class BatchRenderer {
       },
     });
 
+    this.vfxLayer = new ParticleContainer({
+      dynamicProperties: {
+        position: true,
+        scale: true,
+        rotation: false,
+        color: true,
+        uvs: true,
+      },
+    });
+
     // Pre-allocate Particle pools
     for (let i = 0; i < MAX_VISIBLE_ENTITIES; i++) {
       const sp = new Particle({
@@ -173,12 +195,27 @@ export class BatchRenderer {
       this.projectileLayer.addParticle(pp);
     }
 
+    for (let i = 0; i < MAX_VFX_PARTICLES; i++) {
+      const vp = new Particle({
+        texture: atlas.vfx.poison,
+        anchorX: 0.5,
+        anchorY: 0.5,
+        scaleX: 0,
+        scaleY: 0,
+        alpha: 0,
+      });
+      this.vfxPool.push(vp);
+      this.vfxLayer.addParticle(vp);
+    }
+
     this.worldContainer.addChild(this.ground);
     this.worldContainer.addChild(this.decorGraphics);
+    this.worldContainer.addChild(this.dynamicDecorGraphics);
     this.worldContainer.addChild(this.shadowLayer);
     this.worldContainer.addChild(this.pickupLayer);
     this.worldContainer.addChild(this.entityLayer);
     this.worldContainer.addChild(this.projectileLayer);
+    this.worldContainer.addChild(this.vfxLayer);
   }
 
   setMap(map: MapConfig): void {
@@ -209,13 +246,64 @@ export class BatchRenderer {
       const sy = obs.y * PERSPECTIVE_Y_SCALE;
       const kind = obs.kind ?? 'pillar';
 
+      if (kind === 'barrel' || kind === 'lava') {
+        // Rendered dynamically each frame in dynamicDecorGraphics
+        continue;
+      }
+
       if (kind === 'pit') {
-        // Low water / pit obstacle (blocks movement, projectiles pass over)
         g.ellipse(obs.x, sy, obs.radius, obs.radius * PERSPECTIVE_Y_SCALE);
         g.fill({ color: 0x0f172a });
         g.stroke({ color: 0x38bdf8, width: 2.5, alpha: 0.7 });
         g.ellipse(obs.x, sy + 2, obs.radius * 0.72, obs.radius * PERSPECTIVE_Y_SCALE * 0.72);
         g.fill({ color: 0x0369a1, alpha: 0.55 });
+      } else if (kind === 'poison_swamp') {
+        g.ellipse(obs.x, sy, obs.radius, obs.radius * PERSPECTIVE_Y_SCALE);
+        g.fill({ color: 0x365314, alpha: 0.78 });
+        g.stroke({ color: 0x84cc16, width: 2, alpha: 0.85 });
+        g.ellipse(obs.x - obs.radius * 0.25, sy - 4, 6, 4);
+        g.fill({ color: 0xa3e635, alpha: 0.8 });
+        g.ellipse(obs.x + obs.radius * 0.3, sy + 5, 4, 3);
+        g.fill({ color: 0xa3e635, alpha: 0.7 });
+      } else if (kind === 'spikes') {
+        g.ellipse(obs.x, sy, obs.radius, obs.radius * PERSPECTIVE_Y_SCALE);
+        g.fill({ color: 0x3f3f46, alpha: 0.8 });
+        g.stroke({ color: 0xf87171, width: 2, alpha: 0.8 });
+        // Draw sharp metallic spikes
+        for (let s = -2; s <= 2; s++) {
+          const sx = obs.x + s * (obs.radius * 0.32);
+          g.moveTo(sx - 5, sy + 5);
+          g.lineTo(sx, sy - 11);
+          g.lineTo(sx + 5, sy + 5);
+          g.closePath();
+          g.fill({ color: 0xe2e8f0 });
+        }
+      } else if (kind === 'ice') {
+        g.ellipse(obs.x, sy, obs.radius, obs.radius * PERSPECTIVE_Y_SCALE);
+        g.fill({ color: 0x0ea5e9, alpha: 0.42 });
+        g.stroke({ color: 0xbae6fd, width: 2.5, alpha: 0.9 });
+        g.moveTo(obs.x - obs.radius * 0.45, sy - 6);
+        g.lineTo(obs.x + obs.radius * 0.35, sy + 8);
+        g.stroke({ color: 0xe0f2fe, width: 2, alpha: 0.7 });
+      } else if (kind === 'heal_zone') {
+        g.ellipse(obs.x, sy, obs.radius, obs.radius * PERSPECTIVE_Y_SCALE);
+        g.fill({ color: 0x14532d, alpha: 0.45 });
+        g.stroke({ color: 0x4ade80, width: 2.5, alpha: 0.9 });
+        g.rect(obs.x - 10, sy - 3, 20, 6);
+        g.rect(obs.x - 3, sy - 10, 6, 20);
+        g.fill({ color: 0x86efac, alpha: 0.9 });
+      } else if (kind === 'wind_boost') {
+        g.ellipse(obs.x, sy, obs.radius, obs.radius * PERSPECTIVE_Y_SCALE);
+        g.fill({ color: 0x0d9488, alpha: 0.35 });
+        g.stroke({ color: 0x2dd4bf, width: 2, alpha: 0.85 });
+        // Chevrons
+        for (let c = -1; c <= 1; c++) {
+          const cx = obs.x + c * 14;
+          g.moveTo(cx - 5, sy - 6);
+          g.lineTo(cx + 4, sy);
+          g.lineTo(cx - 5, sy + 6);
+          g.stroke({ color: 0x99f6e4, width: 2.5 });
+        }
       } else {
         // High stone pillar (blocks movement AND projectiles)
         g.ellipse(obs.x, sy + 4, obs.radius * 1.05, obs.radius * 0.65);
@@ -252,7 +340,10 @@ export class BatchRenderer {
     enemies: EnemyPool,
     projectiles: ProjectilePool,
     pickups: PickupPool,
+    vfx: VfxParticlePool,
     elapsed: number,
+    map?: MapConfig,
+    hazard?: HazardSystem,
   ): void {
     const halfW = this.viewW * 0.5;
     const halfH = this.viewH * 0.5;
@@ -262,6 +353,10 @@ export class BatchRenderer {
     this.ground.tilePosition.y = -camY * PERSPECTIVE_Y_SCALE + halfH;
     this.decorGraphics.x = -camX + halfW;
     this.decorGraphics.y = -camY * PERSPECTIVE_Y_SCALE + halfH;
+    this.dynamicDecorGraphics.x = this.decorGraphics.x;
+    this.dynamicDecorGraphics.y = this.decorGraphics.y;
+
+    this.renderDynamicHazards(elapsed, map, hazard);
 
     // 1. Frustum Cull & Bucket Assignment
     const minSx = -CULL_PADDING;
@@ -511,9 +606,97 @@ export class BatchRenderer {
       pp.scaleY = 0;
     }
 
+    // 6. Render status VFX particles (poison bubbles, blood, heal crosses, wind, fire)
+    const vCount = vfx.count;
+    let vOut = 0;
+    for (let i = 0; i < vCount; i++) {
+      const sx = vfx.x[i] - camX + halfW;
+      if (sx < minSx || sx > maxSx) continue;
+      const gsy = (vfx.y[i] - camY) * PERSPECTIVE_Y_SCALE + halfH;
+      if (gsy < minSy || gsy > maxSy) continue;
+
+      const vp = this.vfxPool[vOut++];
+      vp.x = sx;
+      vp.y = gsy - vfx.z[i];
+      const lifeRatio = Math.max(0, vfx.ttl[i] / vfx.maxTtl[i]);
+      vp.alpha = Math.min(1, lifeRatio * 1.4);
+      const s = vfx.scale[i];
+      vp.scaleX = s;
+      vp.scaleY = s;
+
+      const k = vfx.kind[i];
+      vp.texture =
+        k === VFX_POISON
+          ? this.atlas.vfx.poison
+          : k === VFX_BLOOD
+            ? this.atlas.vfx.blood
+            : k === VFX_HEAL
+              ? this.atlas.vfx.heal
+              : k === VFX_FIRE
+                ? this.atlas.vfx.fire
+                : this.atlas.vfx.wind;
+    }
+
+    for (let k = vOut; k < MAX_VFX_PARTICLES; k++) {
+      const vp = this.vfxPool[k];
+      if (vp.alpha === 0) break;
+      vp.alpha = 0;
+      vp.scaleX = 0;
+      vp.scaleY = 0;
+    }
+
     this.shadowLayer.update();
     this.pickupLayer.update();
     this.entityLayer.update();
     this.projectileLayer.update();
+    this.vfxLayer.update();
+  }
+
+  private renderDynamicHazards(
+    elapsed: number,
+    map?: MapConfig,
+    hazard?: HazardSystem,
+  ): void {
+    const dg = this.dynamicDecorGraphics;
+    dg.clear();
+    if (!map || map.obstacles.length === 0) return;
+
+    const erupting = HazardSystem.isLavaErupting(elapsed);
+    const charge = HazardSystem.getLavaChargeRatio(elapsed);
+
+    for (let i = 0; i < map.obstacles.length; i++) {
+      const obs = map.obstacles[i];
+      const kind = obs.kind ?? 'pillar';
+      const sy = obs.y * PERSPECTIVE_Y_SCALE;
+
+      if (kind === 'barrel') {
+        if (hazard && hazard.barrelAlive[i] === 0) continue;
+        // Red explosive barrel
+        dg.ellipse(obs.x, sy + 4, obs.radius, obs.radius * 0.6);
+        dg.fill({ color: 0x000000, alpha: 0.45 });
+        dg.roundRect(obs.x - obs.radius * 0.85, sy - 26, obs.radius * 1.7, 32, 6);
+        dg.fill({ color: 0xdc2626 });
+        dg.stroke({ color: 0xfef08a, width: 2 });
+        dg.ellipse(obs.x, sy - 26, obs.radius * 0.85, obs.radius * 0.45);
+        dg.fill({ color: 0xef4444 });
+      } else if (kind === 'lava') {
+        dg.ellipse(obs.x, sy, obs.radius, obs.radius * PERSPECTIVE_Y_SCALE);
+        if (erupting) {
+          dg.fill({ color: 0xf97316, alpha: 0.85 });
+          dg.stroke({ color: 0xfef08a, width: 3 });
+        } else {
+          dg.fill({ color: 0x451a03, alpha: 0.65 });
+          dg.stroke({ color: 0xea580c, width: 2, alpha: 0.35 + charge * 0.65 });
+          // Inner charge ring
+          dg.ellipse(
+            obs.x,
+            sy,
+            obs.radius * charge,
+            obs.radius * PERSPECTIVE_Y_SCALE * charge,
+          );
+          dg.fill({ color: 0xdc2626, alpha: 0.35 });
+        }
+      }
+    }
   }
 }

@@ -1,0 +1,392 @@
+import { SoundBank } from '../audio/SoundBank.ts';
+import { PRNG } from '../core/PRNG.ts';
+import {
+  isObstacleBlockingMove,
+  isObstacleBlockingProj,
+  MapConfig,
+  MapObstacle,
+} from '../data/types.ts';
+import { DamageTextPool } from '../ecs/DamageTextPool.ts';
+import { EnemyPool } from '../ecs/EnemyPool.ts';
+import { PickupPool } from '../ecs/PickupPool.ts';
+import { PROJ_KIND_EXPLOSION_VFX, ProjectilePool } from '../ecs/ProjectilePool.ts';
+import {
+  VFX_BLOOD,
+  VFX_FIRE,
+  VFX_HEAL,
+  VFX_POISON,
+  VFX_WIND,
+  VfxParticlePool,
+} from '../ecs/VfxParticlePool.ts';
+import { SpatialHashGrid } from '../spatial/SpatialHashGrid.ts';
+import { applyEnemyDamage, CombatFeedback, handleEnemyDeathExternal } from './CollisionSystem.ts';
+import { PlayerState } from './MovementSystem.ts';
+
+const MAX_MAP_OBSTACLES = 256;
+const HAZARD_QUERY_BUF = new Int32Array(256);
+const DEAD_BUF = new Int32Array(256);
+
+export class HazardSystem {
+  public readonly barrelAlive = new Uint8Array(MAX_MAP_OBSTACLES);
+  public readonly barrelHp = new Float32Array(MAX_MAP_OBSTACLES);
+
+  public playerSpeedMult = 1;
+  public playerOnIce = false;
+  public playerVelX = 0;
+  public playerVelY = 0;
+
+  private playerWindTimer = 0;
+  private playerDotTimer = 0;
+  private playerVfxTimer = 0;
+  private poisonTimer = 0;
+  private spikeTimer = 0;
+  private lavaTickTimer = 0;
+  private wasLavaErupting = false;
+
+  loadMap(map: MapConfig): void {
+    const len = Math.min(MAX_MAP_OBSTACLES, map.obstacles.length);
+    this.barrelAlive.fill(0);
+    this.barrelHp.fill(0);
+    for (let i = 0; i < len; i++) {
+      if ((map.obstacles[i].kind ?? 'pillar') === 'barrel') {
+        this.barrelAlive[i] = 1;
+        this.barrelHp[i] = 60;
+      }
+    }
+    this.playerSpeedMult = 1;
+    this.playerOnIce = false;
+    this.playerVelX = 0;
+    this.playerVelY = 0;
+    this.playerWindTimer = 0;
+    this.playerDotTimer = 0;
+    this.playerVfxTimer = 0;
+    this.poisonTimer = 0;
+    this.spikeTimer = 0;
+    this.lavaTickTimer = 0;
+    this.wasLavaErupting = false;
+  }
+
+  isSolidMove(idx: number, obs: MapObstacle): boolean {
+    if ((obs.kind ?? 'pillar') === 'barrel' && this.barrelAlive[idx] === 0) {
+      return false;
+    }
+    return isObstacleBlockingMove(obs);
+  }
+
+  isSolidProj(idx: number, obs: MapObstacle): boolean {
+    if ((obs.kind ?? 'pillar') === 'barrel' && this.barrelAlive[idx] === 0) {
+      return false;
+    }
+    return isObstacleBlockingProj(obs);
+  }
+
+  static isLavaErupting(elapsed: number): boolean {
+    return elapsed % 4.0 >= 3.0;
+  }
+
+  static getLavaChargeRatio(elapsed: number): number {
+    const phase = elapsed % 4.0;
+    return phase < 3.0 ? phase / 3.0 : 1;
+  }
+
+  damageBarrel(
+    obsIdx: number,
+    dmg: number,
+    map: MapConfig,
+    player: PlayerState,
+    enemies: EnemyPool,
+    grid: SpatialHashGrid,
+    projectiles: ProjectilePool,
+    pickups: PickupPool,
+    texts: DamageTextPool,
+    prng: PRNG,
+    sound: SoundBank,
+    feedback: CombatFeedback,
+    vfx?: VfxParticlePool,
+  ): boolean {
+    if (obsIdx < 0 || obsIdx >= MAX_MAP_OBSTACLES || this.barrelAlive[obsIdx] === 0) {
+      return false;
+    }
+    this.barrelHp[obsIdx] -= dmg;
+    if (this.barrelHp[obsIdx] > 0) return false;
+
+    this.barrelAlive[obsIdx] = 0;
+    const obs = map.obstacles[obsIdx];
+    const aoe = 165;
+
+    sound.play('explosion');
+    feedback.shake = Math.min(16, feedback.shake + 9);
+
+    projectiles.spawn({
+      kind: PROJ_KIND_EXPLOSION_VFX,
+      x: obs.x,
+      y: obs.y,
+      z: 0,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      damage: 0,
+      radius: aoe,
+      ttl: 0.28,
+      pierce: 0,
+    });
+    vfx?.emitBurst(VFX_FIRE, obs.x, obs.y, 12, 16);
+
+    const hits = grid.queryRadius(obs.x, obs.y, aoe, enemies.x, enemies.y, HAZARD_QUERY_BUF);
+    let deadCount = 0;
+    for (let k = 0; k < hits; k++) {
+      const eIdx = HAZARD_QUERY_BUF[k];
+      const dx = enemies.x[eIdx] - obs.x;
+      const dy = enemies.y[eIdx] - obs.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      if (
+        applyEnemyDamage(
+          eIdx,
+          135,
+          (dx / dist) * 320,
+          (dy / dist) * 320,
+          380,
+          enemies,
+          texts,
+          true,
+        )
+      ) {
+        DEAD_BUF[deadCount++] = eIdx;
+      }
+    }
+
+    if (deadCount > 0) {
+      this.flushDead(deadCount, enemies, pickups, prng, player);
+      grid.rebuild(enemies.x, enemies.y, enemies.count);
+    }
+
+    return true;
+  }
+
+  getEnemySpeedMult(x: number, y: number, map: MapConfig | undefined): number {
+    if (!map || map.obstacles.length === 0) return 1;
+    let mult = 1;
+    const obstacles = map.obstacles;
+    for (let i = 0; i < obstacles.length; i++) {
+      const obs = obstacles[i];
+      const k = obs.kind ?? 'pillar';
+      if (k !== 'poison_swamp' && k !== 'ice' && k !== 'wind_boost') continue;
+      const dx = x - obs.x;
+      const dy = y - obs.y;
+      if (dx * dx + dy * dy <= obs.radius * obs.radius) {
+        if (k === 'poison_swamp') mult *= 0.7;
+        else if (k === 'ice') mult *= 1.35;
+        else if (k === 'wind_boost') mult *= 1.5;
+      }
+    }
+    return mult;
+  }
+
+  update(
+    dt: number,
+    elapsed: number,
+    map: MapConfig,
+    player: PlayerState,
+    enemies: EnemyPool,
+    grid: SpatialHashGrid,
+    pickups: PickupPool,
+    texts: DamageTextPool,
+    prng: PRNG,
+    sound: SoundBank,
+    feedback: CombatFeedback,
+    vfx?: VfxParticlePool,
+  ): boolean {
+    const obstacles = map.obstacles;
+    if (obstacles.length === 0) {
+      this.playerSpeedMult = 1;
+      this.playerOnIce = false;
+      return false;
+    }
+
+    if (this.playerWindTimer > 0) this.playerWindTimer = Math.max(0, this.playerWindTimer - dt);
+    if (this.playerDotTimer > 0) this.playerDotTimer = Math.max(0, this.playerDotTimer - dt);
+    if (this.playerVfxTimer > 0) this.playerVfxTimer = Math.max(0, this.playerVfxTimer - dt);
+
+    const lavaErupting = HazardSystem.isLavaErupting(elapsed);
+    const lavaJustErupted = lavaErupting && !this.wasLavaErupting;
+    this.wasLavaErupting = lavaErupting;
+
+    // 1. Evaluate player standing on zones
+    let speedMult = this.playerWindTimer > 0 ? 1.6 : 1.0;
+    let onIce = false;
+    let inPoison = false;
+    let inSpikes = false;
+    let inLava = false;
+    let inHeal = false;
+
+    for (let i = 0; i < obstacles.length; i++) {
+      const obs = obstacles[i];
+      const k = obs.kind ?? 'pillar';
+      if (k === 'pillar' || k === 'pit' || k === 'barrel') continue;
+      const dx = player.x - obs.x;
+      const dy = player.y - obs.y;
+      if (dx * dx + dy * dy <= obs.radius * obs.radius) {
+        if (k === 'poison_swamp') {
+          inPoison = true;
+          speedMult *= 0.7;
+        } else if (k === 'spikes') {
+          inSpikes = true;
+        } else if (k === 'ice') {
+          onIce = true;
+          speedMult *= 1.35;
+        } else if (k === 'lava' && lavaErupting) {
+          inLava = true;
+        } else if (k === 'heal_zone') {
+          inHeal = true;
+        } else if (k === 'wind_boost') {
+          this.playerWindTimer = 1.5;
+          speedMult = Math.max(speedMult, 1.6);
+        }
+      }
+    }
+
+    this.playerSpeedMult = speedMult;
+    this.playerOnIce = onIce;
+
+    if (inHeal && player.hp < player.maxHp) {
+      player.hp = Math.min(player.maxHp, player.hp + 8 * dt);
+    }
+
+    // Player periodic ambient terrain VFX (bubbles, crosses, wind)
+    if (vfx && this.playerVfxTimer <= 0) {
+      if (inHeal) {
+        vfx.emitBurst(VFX_HEAL, player.x, player.y, player.z, 2);
+        this.playerVfxTimer = 0.28;
+      } else if (inPoison) {
+        vfx.emitBurst(VFX_POISON, player.x, player.y, player.z, 2);
+        this.playerVfxTimer = 0.25;
+      } else if (this.playerWindTimer > 0 || onIce) {
+        vfx.emitBurst(VFX_WIND, player.x, player.y, player.z, 1);
+        this.playerVfxTimer = 0.16;
+      }
+    }
+
+    if ((inPoison || inSpikes || inLava) && this.playerDotTimer <= 0) {
+      const dmg = inLava ? 12 : inSpikes ? 6 : 4;
+      player.hp = Math.max(0, player.hp - dmg);
+      this.playerDotTimer = 0.5;
+      sound.play('playerHit');
+      if (inLava) {
+        feedback.shake = Math.min(14, feedback.shake + 5);
+        vfx?.emitBurst(VFX_FIRE, player.x, player.y, player.z, 6);
+        vfx?.emitBurst(VFX_BLOOD, player.x, player.y, player.z, 4);
+      } else if (inSpikes) {
+        vfx?.emitBurst(VFX_BLOOD, player.x, player.y, player.z, 5);
+      } else if (inPoison) {
+        vfx?.emitBurst(VFX_POISON, player.x, player.y, player.z, 3);
+      }
+    }
+
+    // 2. Periodic enemy hazard ticks via SpatialHashGrid (Zero-GC)
+    this.poisonTimer += dt;
+    this.spikeTimer += dt;
+    this.lavaTickTimer += dt;
+
+    const doPoison = this.poisonTimer >= 0.5;
+    if (doPoison) this.poisonTimer = 0;
+
+    const doSpikes = this.spikeTimer >= 0.4;
+    if (doSpikes) this.spikeTimer = 0;
+
+    const doLava = lavaErupting && (lavaJustErupted || this.lavaTickTimer >= 0.35);
+    if (doLava) this.lavaTickTimer = 0;
+
+    if ((!doPoison && !doSpikes && !doLava) || enemies.count === 0) return false;
+
+    let deadCount = 0;
+    let bossKilled = false;
+
+    for (let i = 0; i < obstacles.length; i++) {
+      const obs = obstacles[i];
+      const k = obs.kind ?? 'pillar';
+      const trigger =
+        (k === 'poison_swamp' && doPoison) ||
+        (k === 'spikes' && doSpikes) ||
+        (k === 'lava' && doLava);
+      if (!trigger) continue;
+
+      const hits = grid.queryRadius(obs.x, obs.y, obs.radius, enemies.x, enemies.y, HAZARD_QUERY_BUF);
+      const vfxCap = Math.min(hits, 8); // Cap per-zone burst to keep particle pool snappy
+      for (let h = 0; h < hits; h++) {
+        const eIdx = HAZARD_QUERY_BUF[h];
+        if (k === 'poison_swamp') {
+          if (vfx && h < vfxCap) {
+            vfx.emitBurst(VFX_POISON, enemies.x[eIdx], enemies.y[eIdx], enemies.z[eIdx], 1);
+          }
+          const dmg = 8 + enemies.maxHp[eIdx] * 0.005;
+          if (applyEnemyDamage(eIdx, dmg, 0, 0, 0, enemies, texts)) {
+            DEAD_BUF[deadCount++] = eIdx;
+          }
+        } else if (k === 'spikes') {
+          if (vfx && h < vfxCap) {
+            vfx.emitBurst(VFX_BLOOD, enemies.x[eIdx], enemies.y[eIdx], enemies.z[eIdx], 2);
+          }
+          const dx = enemies.x[eIdx] - obs.x;
+          const dy = enemies.y[eIdx] - obs.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          if (
+            applyEnemyDamage(
+              eIdx,
+              14,
+              (dx / dist) * 90,
+              (dy / dist) * 90,
+              0,
+              enemies,
+              texts,
+            )
+          ) {
+            DEAD_BUF[deadCount++] = eIdx;
+          }
+        } else if (k === 'lava') {
+          if (vfx && h < vfxCap) {
+            vfx.emitBurst(VFX_FIRE, enemies.x[eIdx], enemies.y[eIdx], enemies.z[eIdx], 2);
+          }
+          if (applyEnemyDamage(eIdx, 35, 0, 0, 300, enemies, texts, true)) {
+            DEAD_BUF[deadCount++] = eIdx;
+          }
+        }
+      }
+    }
+
+    if (deadCount > 0) {
+      bossKilled = this.flushDead(deadCount, enemies, pickups, prng, player);
+      grid.rebuild(enemies.x, enemies.y, enemies.count);
+    }
+
+    return bossKilled;
+  }
+
+  private flushDead(
+    deadCount: number,
+    enemies: EnemyPool,
+    pickups: PickupPool,
+    prng: PRNG,
+    player: PlayerState,
+  ): boolean {
+    for (let a = 1; a < deadCount; a++) {
+      const key = DEAD_BUF[a];
+      let b = a - 1;
+      while (b >= 0 && DEAD_BUF[b] < key) {
+        DEAD_BUF[b + 1] = DEAD_BUF[b];
+        b--;
+      }
+      DEAD_BUF[b + 1] = key;
+    }
+    let bossKilled = false;
+    let prev = -1;
+    for (let d = 0; d < deadCount; d++) {
+      const idx = DEAD_BUF[d];
+      if (idx === prev) continue;
+      prev = idx;
+      if (handleEnemyDeathExternal(idx, enemies, pickups, prng, player)) {
+        bossKilled = true;
+      }
+    }
+    return bossKilled;
+  }
+}

@@ -16,12 +16,14 @@ import { DamageTextPool } from './ecs/DamageTextPool.ts';
 import { EnemyPool, MAX_ENEMIES } from './ecs/EnemyPool.ts';
 import { PickupPool } from './ecs/PickupPool.ts';
 import { ProjectilePool } from './ecs/ProjectilePool.ts';
+import { VfxParticlePool } from './ecs/VfxParticlePool.ts';
 import { loadGameAtlas } from './render/AtlasLoader.ts';
 import { BatchRenderer } from './render/BatchRenderer.ts';
 import { DamageTextRenderer } from './render/DamageTextRenderer.ts';
 import { SpatialHashGrid } from './spatial/SpatialHashGrid.ts';
 import { CombatFeedback, updateCollisionSystem } from './systems/CollisionSystem.ts';
 import { EventRunner } from './systems/EventRunner.ts';
+import { HazardSystem } from './systems/HazardSystem.ts';
 import { PlayerState, updateMovementSystem } from './systems/MovementSystem.ts';
 import { updatePickupSystem } from './systems/PickupSystem.ts';
 import { calcNextLevelXp, rollUpgradeChoices } from './systems/UpgradeSystem.ts';
@@ -67,10 +69,12 @@ async function bootstrap(): Promise<void> {
   const projectiles = new ProjectilePool();
   const pickups = new PickupPool();
   const damageTexts = new DamageTextPool();
+  const vfxParticles = new VfxParticlePool();
   const grid = new SpatialHashGrid();
   const weaponSystem = new WeaponSystem();
   const waveSpawner = new WaveSpawner();
   const eventRunner = new EventRunner();
+  const hazardSystem = new HazardSystem();
   const hud = new HudOverlay();
   const levelUpModal = new LevelUpModal();
   const lobbyModal = new LobbyModal();
@@ -170,11 +174,13 @@ async function bootstrap(): Promise<void> {
 
     app.renderer.background.color = activeMap.ambientColor || '#111418';
     renderer.setMap(activeMap);
+    hazardSystem.loadMap(activeMap);
 
     enemies.clear();
     projectiles.clear();
     pickups.clear();
     damageTexts.clear();
+    vfxParticles.clear();
     weaponSystem.reset();
     waveSpawner.reset();
     eventRunner.loadStage(stage, content);
@@ -238,6 +244,7 @@ async function bootstrap(): Promise<void> {
     projectiles.clear();
     pickups.clear();
     damageTexts.clear();
+    vfxParticles.clear();
   });
   document
     .getElementById('btn-restart')
@@ -331,7 +338,31 @@ async function bootstrap(): Promise<void> {
         showToast(`⚠ 戰場事件：${firedEvent}`);
       }
 
-      updateMovementSystem(dt, player, input.moveX, input.moveY, enemies, grid, activeMap);
+      const hazardBossKilled = hazardSystem.update(
+        dt,
+        elapsed,
+        activeMap,
+        player,
+        enemies,
+        grid,
+        pickups,
+        damageTexts,
+        prng,
+        sound,
+        feedback,
+        vfxParticles,
+      );
+
+      updateMovementSystem(
+        dt,
+        player,
+        input.moveX,
+        input.moveY,
+        enemies,
+        grid,
+        activeMap,
+        hazardSystem,
+      );
       weaponSystem.update(
         dt,
         player,
@@ -344,20 +375,24 @@ async function bootstrap(): Promise<void> {
         prng,
         sound,
       );
-      const bossKilled = updateCollisionSystem(
-        dt,
-        player,
-        enemies,
-        grid,
-        projectiles,
-        pickups,
-        damageTexts,
-        prng,
-        sound,
-        feedback,
-        activeMap,
-      );
+      const bossKilled =
+        updateCollisionSystem(
+          dt,
+          player,
+          enemies,
+          grid,
+          projectiles,
+          pickups,
+          damageTexts,
+          prng,
+          sound,
+          feedback,
+          activeMap,
+          hazardSystem,
+          vfxParticles,
+        ) || hazardBossKilled;
       damageTexts.update(dt);
+      vfxParticles.update(dt);
 
       const xpGained = updatePickupSystem(dt, player, build.pickupRadius, pickups);
       if (xpGained > 0) {
@@ -406,7 +441,18 @@ async function bootstrap(): Promise<void> {
       const rCamX = camX + shakeX;
       const rCamY = camY + shakeY;
 
-      renderer.render(rCamX, rCamY, player, enemies, projectiles, pickups, elapsed);
+      renderer.render(
+        rCamX,
+        rCamY,
+        player,
+        enemies,
+        projectiles,
+        pickups,
+        vfxParticles,
+        elapsed,
+        activeMap,
+        hazardSystem,
+      );
       textRenderer.render(
         rCamX,
         rCamY,

@@ -287,7 +287,16 @@ public/data/
 - **地圖邊界、地板裝飾與障礙物 (`MapConfig`)**：
   - `floorStyle` (`grass | sand | badlands | old_tile`) + `floorVariant` (`-1` = 6 種變體混搭鋪滿，`0..5` = 指定單一樣式) + `floorSeed`：透過 `FloorGenerator` (`src/render/FloorGenerator.ts`) 合成 `512x512` (8x8) 無縫多樣態地面貼圖供 `TilingSprite` 使用（維持 1 Draw Call 且連續擺放不單調）。
   - `arenaBounds`：若為 `null` 維持無限平鋪；若設定 `{ halfW, halfH }` 則在 `MovementSystem` 中將玩家與怪物位置鉗制於邊界內並繪製邊界警戒線。
-  - `obstacles`：靜態圓形障礙物陣列 `{ x, y, radius, kind: 'pillar' | 'pit', blocksProjectiles: boolean }`。所有障礙物均阻擋玩家與地面怪物移動（$O(K_{obs})$ 圓形推擠）；若 `blocksProjectiles = true`（如石柱），還會阻擋低空投射物（飛刀/戰斧撞柱銷毀、炸彈低空撞柱引爆），而水坑 (`pit`) 僅阻擋移動、允許子彈越過。
+  - `obstacles`：靜態/互動圓形地形物件陣列 `{ x, y, radius, kind, blocksMovement, blocksProjectiles }`，共支援 **9 種類型**（除 `barrel` 外皆常駐，負面效果採**敵我皆生效**雙刃劍機制）：
+    1. `pillar`（石柱）：擋移動 + 擋低空投射物。
+    2. `pit`（深水池）：擋移動 + 不擋投射物。
+    3. `barrel`（炸藥桶）：擋移動 + 擋投射物；具獨立血量 (`60 HP`)，受攻擊引爆後造成 `160px` AOE 大爆炸 + Fake-Z 擊飛並移除。
+    4. `poison_swamp`（毒沼澤）：可通過；移速 `-30%`，每 `0.5s` 中毒扣血（敵我皆傷）。
+    5. `spikes`（尖刺地）：可通過；每 `0.4s` 造成穿刺傷害與微幅擊退閃白（敵我皆傷）。
+    6. `ice`（滑行冰面）：可通過；移速 `+35%`，玩家附帶低摩擦慣性滑行。
+    7. `lava`（間歇熔岩）：可通過；`4.0s` 週期噴發（`3.0s` 閃爍預警 / `1.0s` 噴發高傷 + Fake-Z 擊飛，敵我皆傷）。
+    8. `heal_zone`（靈脈回復陣）：可通過；玩家站立其中每秒回復 `8 HP`。
+    9. `wind_boost`（加速風場）：可通過；踩入獲得 `1.5s` `+60%` 移速加成。
 - **事件與劇情排程 (`EventRunner` & `StoryOverlay`)**：
   - 觸發時機：`ON_START`、`ON_TIME(sec)`、`ON_KILLS(n)`、`ON_BOSS_SPAWN`、`ON_VICTORY`。
   - 觸發劇情時暫停模擬迴圈 (`phase = 'STORY'`)，顯示對話框（支援打字機跳過與空白鍵推進），結束後自動恢復或執行對應戰場事件（如刷出伏兵或空投磁鐵）。
@@ -322,4 +331,9 @@ public/data/
 - **M9：視覺化地圖擺設與關卡波次編排器** `[COMPLETED]`
   - `MapCanvasEditor` (`src/admin/MapCanvasEditor.ts`)：互動式 Canvas 擺放器（左鍵新增/拖曳石柱與水池、右鍵刪除、顯示競技場邊界與出生點安全區）。
   - `WaveTimelineEditor` (`src/admin/WaveTimelineEditor.ts`)：波次時間軸曲線預覽圖（顯示同屏目標數柱狀、HP 倍率折線、Boss 紅線與事件黃點）+ 波次區間編輯 + 帶難度參數一鍵啟動試玩 (`/index.html?stage=<id>&diff=<tier>`)。
+  - **驗收**：`tsc --noEmit && vite build` 通過。
+- **M10：互動式功能地形與可破壞障礙物系統** `[COMPLETED]`
+  - 擴充 `MapObstacleKind` (`src/data/types.ts`) 支援 9 種類型（`pillar`, `pit`, `barrel`, `poison_swamp`, `spikes`, `ice`, `lava`, `heal_zone`, `wind_boost`）。
+  - 實作 `HazardSystem` (`src/systems/HazardSystem.ts`)：Zero-GC `SpatialHashGrid` 週期掃描結算敵我皆傷、熔岩 4s 噴發 Fake-Z 擊飛、冰面慣性滑行、炸藥桶受擊引爆 AOE。
+  - 擴充 `BatchRenderer` (`src/render/BatchRenderer.ts`) 動態渲染熔岩蓄熱/噴發與炸藥桶，並新增 `VfxParticlePool` (`src/ecs/VfxParticlePool.ts`) + `vfxLayer` 渲染中毒綠泡泡、受傷噴血、回復綠十字、疾風紋與火星粒子特效。
   - **驗收**：`tsc --noEmit && vite build` 通過。

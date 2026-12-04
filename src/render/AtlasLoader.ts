@@ -71,6 +71,13 @@ export async function loadGameAtlas(manifestUrl?: string): Promise<GameAtlas> {
         magnet: tex('pickup_magnet', fallback.pickups.magnet),
         heal: tex('pickup_heal', fallback.pickups.heal),
       },
+      vfx: {
+        poison: tex('fx_poison', fallback.vfx.poison),
+        blood: tex('fx_blood', fallback.vfx.blood),
+        heal: tex('fx_heal', fallback.vfx.heal),
+        wind: tex('fx_wind', fallback.vfx.wind),
+        fire: tex('fx_fire', fallback.vfx.fire),
+      },
     };
   } catch {
     return fallback;

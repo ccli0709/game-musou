@@ -1,73 +1,848 @@
 [
   {
-    "id": "stage_1",
+    "id": "stage_erp_1",
     "order": 1,
-    "name": "第一章：荒野前哨",
-    "desc": "魔物集結的邊境荒野，適合熟悉武器構築與超武進化。",
+    "name": "第 1 章：荒野前哨",
+    "desc": "難度係數 1x，推薦累積魂晶強化天賦後挑戰。",
     "mapId": "outpost_meadow",
     "bossId": "abyss_lord",
     "bossSpawnSec": 270,
-    "hpScale": 1.0,
-    "speedScale": 1.0,
+    "hpScale": 1,
+    "speedScale": 1,
     "baseSoulReward": 100,
-    "eventIds": ["evt_elite_90", "evt_ring_siege_150", "evt_elite_squad_210"],
+    "eventIds": [
+      "evt_elite_90",
+      "evt_ring_siege_150",
+      "evt_elite_squad_210"
+    ],
     "storyHooks": {
       "onStart": "story_stage1_intro",
       "onBossSpawn": "story_boss_appear",
       "onVictory": "story_stage1_clear"
     },
     "waveCurve": [
-      { "startSec": 0, "endSec": 60, "targetCount": 120, "spawnInterval": 0.9, "batchSize": 12, "hpMult": 1.0, "speedMult": 1.0, "weights": [0.85, 0.15, 0.0] },
-      { "startSec": 60, "endSec": 150, "targetCount": 550, "spawnInterval": 0.65, "batchSize": 28, "hpMult": 1.45, "speedMult": 1.08, "weights": [0.6, 0.25, 0.15] },
-      { "startSec": 150, "endSec": 180, "targetCount": 1100, "spawnInterval": 0.45, "batchSize": 45, "hpMult": 1.9, "speedMult": 1.12, "weights": [0.55, 0.25, 0.2] },
-      { "startSec": 180, "endSec": 270, "targetCount": 2200, "spawnInterval": 0.35, "batchSize": 70, "hpMult": 2.5, "speedMult": 1.18, "weights": [0.5, 0.3, 0.2] },
-      { "startSec": 270, "endSec": 300, "targetCount": 1200, "spawnInterval": 0.55, "batchSize": 35, "hpMult": 3.0, "speedMult": 1.2, "weights": [0.55, 0.25, 0.2] }
+      {
+        "startSec": 0,
+        "endSec": 60,
+        "targetCount": 120,
+        "spawnInterval": 0.9,
+        "batchSize": 12,
+        "hpMult": 1,
+        "speedMult": 1,
+        "weights": [
+          0.8,
+          0.2,
+          0
+        ]
+      },
+      {
+        "startSec": 60,
+        "endSec": 150,
+        "targetCount": 550,
+        "spawnInterval": 0.65,
+        "batchSize": 28,
+        "hpMult": 1.45,
+        "speedMult": 1.08,
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ]
+      },
+      {
+        "startSec": 150,
+        "endSec": 180,
+        "targetCount": 1100,
+        "spawnInterval": 0.42,
+        "batchSize": 45,
+        "hpMult": 1.9,
+        "speedMult": 1.12,
+        "weights": [
+          0.5,
+          0.3,
+          0.2
+        ]
+      },
+      {
+        "startSec": 180,
+        "endSec": 270,
+        "targetCount": 2000,
+        "spawnInterval": 0.32,
+        "batchSize": 68,
+        "hpMult": 2.5,
+        "speedMult": 1.18,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "startSec": 270,
+        "endSec": 300,
+        "targetCount": 1200,
+        "spawnInterval": 0.5,
+        "batchSize": 35,
+        "hpMult": 3,
+        "speedMult": 1.2,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      }
     ]
   },
   {
-    "id": "stage_2",
+    "id": "stage_erp_2",
     "order": 2,
-    "name": "第二章：焦土峽谷",
-    "desc": "受限的峽谷競技場，四周佈滿石柱障礙，敵軍血量與移速大幅提升。",
+    "name": "第 2 章：焦土峽谷",
+    "desc": "難度係數 1.45x，推薦累積魂晶強化天賦後挑戰。",
     "mapId": "scorched_canyon",
     "bossId": "abyss_lord",
     "bossSpawnSec": 270,
     "hpScale": 1.45,
-    "speedScale": 1.1,
-    "baseSoulReward": 180,
-    "eventIds": ["evt_elite_90", "evt_ring_siege_150", "evt_elite_squad_210"],
+    "speedScale": 1.08,
+    "baseSoulReward": 190,
+    "eventIds": [
+      "evt_elite_90",
+      "evt_ring_siege_150",
+      "evt_elite_squad_210"
+    ],
     "storyHooks": {
-      "onBossSpawn": "story_boss_appear"
+      "onStart": "story_stage1_intro",
+      "onBossSpawn": "story_boss_appear",
+      "onVictory": "story_stage1_clear"
     },
     "waveCurve": [
-      { "startSec": 0, "endSec": 60, "targetCount": 180, "spawnInterval": 0.75, "batchSize": 18, "hpMult": 1.1, "speedMult": 1.05, "weights": [0.7, 0.25, 0.05] },
-      { "startSec": 60, "endSec": 150, "targetCount": 700, "spawnInterval": 0.55, "batchSize": 35, "hpMult": 1.65, "speedMult": 1.12, "weights": [0.5, 0.3, 0.2] },
-      { "startSec": 150, "endSec": 180, "targetCount": 1400, "spawnInterval": 0.4, "batchSize": 55, "hpMult": 2.2, "speedMult": 1.16, "weights": [0.45, 0.35, 0.2] },
-      { "startSec": 180, "endSec": 270, "targetCount": 2600, "spawnInterval": 0.32, "batchSize": 80, "hpMult": 2.8, "speedMult": 1.22, "weights": [0.45, 0.3, 0.25] },
-      { "startSec": 270, "endSec": 300, "targetCount": 1500, "spawnInterval": 0.5, "batchSize": 42, "hpMult": 3.4, "speedMult": 1.24, "weights": [0.45, 0.3, 0.25] }
+      {
+        "startSec": 0,
+        "endSec": 60,
+        "targetCount": 150,
+        "spawnInterval": 0.82,
+        "batchSize": 15,
+        "hpMult": 1,
+        "speedMult": 1,
+        "weights": [
+          0.8,
+          0.2,
+          0
+        ]
+      },
+      {
+        "startSec": 60,
+        "endSec": 150,
+        "targetCount": 688,
+        "spawnInterval": 0.59,
+        "batchSize": 35,
+        "hpMult": 1.45,
+        "speedMult": 1.08,
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ]
+      },
+      {
+        "startSec": 150,
+        "endSec": 180,
+        "targetCount": 1375,
+        "spawnInterval": 0.42,
+        "batchSize": 56,
+        "hpMult": 1.9,
+        "speedMult": 1.12,
+        "weights": [
+          0.5,
+          0.3,
+          0.2
+        ]
+      },
+      {
+        "startSec": 180,
+        "endSec": 270,
+        "targetCount": 2500,
+        "spawnInterval": 0.32,
+        "batchSize": 85,
+        "hpMult": 2.5,
+        "speedMult": 1.18,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "startSec": 270,
+        "endSec": 300,
+        "targetCount": 1500,
+        "spawnInterval": 0.5,
+        "batchSize": 44,
+        "hpMult": 3,
+        "speedMult": 1.2,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      }
     ]
   },
   {
-    "id": "stage_3",
+    "id": "stage_erp_3",
     "order": 3,
-    "name": "終章：深淵王座",
-    "desc": "狹窄的王座決戰場，無盡潮水與高抗性盾衛的終極考驗。",
+    "name": "第 3 章：深淵王座",
+    "desc": "難度係數 1.9x，推薦累積魂晶強化天賦後挑戰。",
     "mapId": "abyss_throne",
     "bossId": "abyss_lord",
     "bossSpawnSec": 270,
-    "hpScale": 2.0,
-    "speedScale": 1.18,
-    "baseSoulReward": 300,
-    "eventIds": ["evt_elite_90", "evt_ring_siege_150", "evt_elite_squad_210"],
+    "hpScale": 1.9,
+    "speedScale": 1.16,
+    "baseSoulReward": 280,
+    "eventIds": [
+      "evt_elite_90",
+      "evt_ring_siege_150",
+      "evt_elite_squad_210"
+    ],
     "storyHooks": {
-      "onBossSpawn": "story_boss_appear"
+      "onStart": "story_stage1_intro",
+      "onBossSpawn": "story_boss_appear",
+      "onVictory": "story_stage1_clear"
     },
     "waveCurve": [
-      { "startSec": 0, "endSec": 60, "targetCount": 240, "spawnInterval": 0.65, "batchSize": 24, "hpMult": 1.25, "speedMult": 1.1, "weights": [0.55, 0.3, 0.15] },
-      { "startSec": 60, "endSec": 150, "targetCount": 900, "spawnInterval": 0.5, "batchSize": 45, "hpMult": 1.85, "speedMult": 1.16, "weights": [0.45, 0.3, 0.25] },
-      { "startSec": 150, "endSec": 180, "targetCount": 1800, "spawnInterval": 0.38, "batchSize": 65, "hpMult": 2.4, "speedMult": 1.2, "weights": [0.4, 0.35, 0.25] },
-      { "startSec": 180, "endSec": 270, "targetCount": 2900, "spawnInterval": 0.3, "batchSize": 90, "hpMult": 3.1, "speedMult": 1.26, "weights": [0.35, 0.35, 0.3] },
-      { "startSec": 270, "endSec": 300, "targetCount": 1800, "spawnInterval": 0.45, "batchSize": 50, "hpMult": 3.8, "speedMult": 1.28, "weights": [0.4, 0.3, 0.3] }
+      {
+        "startSec": 0,
+        "endSec": 60,
+        "targetCount": 180,
+        "spawnInterval": 0.74,
+        "batchSize": 18,
+        "hpMult": 1,
+        "speedMult": 1,
+        "weights": [
+          0.8,
+          0.2,
+          0
+        ]
+      },
+      {
+        "startSec": 60,
+        "endSec": 150,
+        "targetCount": 825,
+        "spawnInterval": 0.53,
+        "batchSize": 42,
+        "hpMult": 1.45,
+        "speedMult": 1.08,
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ]
+      },
+      {
+        "startSec": 150,
+        "endSec": 180,
+        "targetCount": 1650,
+        "spawnInterval": 0.42,
+        "batchSize": 68,
+        "hpMult": 1.9,
+        "speedMult": 1.12,
+        "weights": [
+          0.5,
+          0.3,
+          0.2
+        ]
+      },
+      {
+        "startSec": 180,
+        "endSec": 270,
+        "targetCount": 3000,
+        "spawnInterval": 0.32,
+        "batchSize": 102,
+        "hpMult": 2.5,
+        "speedMult": 1.18,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "startSec": 270,
+        "endSec": 300,
+        "targetCount": 1800,
+        "spawnInterval": 0.5,
+        "batchSize": 53,
+        "hpMult": 3,
+        "speedMult": 1.2,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stage_erp_4",
+    "order": 4,
+    "name": "第 4 章：荒野前哨",
+    "desc": "難度係數 2.35x，推薦累積魂晶強化天賦後挑戰。",
+    "mapId": "outpost_meadow",
+    "bossId": "abyss_lord",
+    "bossSpawnSec": 270,
+    "hpScale": 2.35,
+    "speedScale": 1.24,
+    "baseSoulReward": 370,
+    "eventIds": [
+      "evt_elite_90",
+      "evt_ring_siege_150",
+      "evt_elite_squad_210"
+    ],
+    "storyHooks": {
+      "onStart": "story_stage1_intro",
+      "onBossSpawn": "story_boss_appear",
+      "onVictory": "story_stage1_clear"
+    },
+    "waveCurve": [
+      {
+        "startSec": 0,
+        "endSec": 60,
+        "targetCount": 210,
+        "spawnInterval": 0.66,
+        "batchSize": 21,
+        "hpMult": 1,
+        "speedMult": 1,
+        "weights": [
+          0.8,
+          0.2,
+          0
+        ]
+      },
+      {
+        "startSec": 60,
+        "endSec": 150,
+        "targetCount": 963,
+        "spawnInterval": 0.47,
+        "batchSize": 49,
+        "hpMult": 1.45,
+        "speedMult": 1.08,
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ]
+      },
+      {
+        "startSec": 150,
+        "endSec": 180,
+        "targetCount": 1925,
+        "spawnInterval": 0.42,
+        "batchSize": 79,
+        "hpMult": 1.9,
+        "speedMult": 1.12,
+        "weights": [
+          0.5,
+          0.3,
+          0.2
+        ]
+      },
+      {
+        "startSec": 180,
+        "endSec": 270,
+        "targetCount": 3000,
+        "spawnInterval": 0.32,
+        "batchSize": 119,
+        "hpMult": 2.5,
+        "speedMult": 1.18,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "startSec": 270,
+        "endSec": 300,
+        "targetCount": 2000,
+        "spawnInterval": 0.5,
+        "batchSize": 61,
+        "hpMult": 3,
+        "speedMult": 1.2,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stage_erp_5",
+    "order": 5,
+    "name": "第 5 章：焦土峽谷",
+    "desc": "難度係數 2.8x，推薦累積魂晶強化天賦後挑戰。",
+    "mapId": "scorched_canyon",
+    "bossId": "abyss_lord",
+    "bossSpawnSec": 270,
+    "hpScale": 2.8,
+    "speedScale": 1.32,
+    "baseSoulReward": 460,
+    "eventIds": [
+      "evt_elite_90",
+      "evt_ring_siege_150",
+      "evt_elite_squad_210"
+    ],
+    "storyHooks": {
+      "onStart": "story_stage1_intro",
+      "onBossSpawn": "story_boss_appear",
+      "onVictory": "story_stage1_clear"
+    },
+    "waveCurve": [
+      {
+        "startSec": 0,
+        "endSec": 60,
+        "targetCount": 240,
+        "spawnInterval": 0.58,
+        "batchSize": 24,
+        "hpMult": 1,
+        "speedMult": 1,
+        "weights": [
+          0.8,
+          0.2,
+          0
+        ]
+      },
+      {
+        "startSec": 60,
+        "endSec": 150,
+        "targetCount": 1100,
+        "spawnInterval": 0.41,
+        "batchSize": 56,
+        "hpMult": 1.45,
+        "speedMult": 1.08,
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ]
+      },
+      {
+        "startSec": 150,
+        "endSec": 180,
+        "targetCount": 2200,
+        "spawnInterval": 0.42,
+        "batchSize": 90,
+        "hpMult": 1.9,
+        "speedMult": 1.12,
+        "weights": [
+          0.5,
+          0.3,
+          0.2
+        ]
+      },
+      {
+        "startSec": 180,
+        "endSec": 270,
+        "targetCount": 3000,
+        "spawnInterval": 0.32,
+        "batchSize": 136,
+        "hpMult": 2.5,
+        "speedMult": 1.18,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "startSec": 270,
+        "endSec": 300,
+        "targetCount": 2000,
+        "spawnInterval": 0.5,
+        "batchSize": 70,
+        "hpMult": 3,
+        "speedMult": 1.2,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stage_erp_6",
+    "order": 6,
+    "name": "第 6 章：深淵王座",
+    "desc": "難度係數 3.25x，推薦累積魂晶強化天賦後挑戰。",
+    "mapId": "abyss_throne",
+    "bossId": "abyss_lord",
+    "bossSpawnSec": 270,
+    "hpScale": 3.25,
+    "speedScale": 1.4,
+    "baseSoulReward": 550,
+    "eventIds": [
+      "evt_elite_90",
+      "evt_ring_siege_150",
+      "evt_elite_squad_210"
+    ],
+    "storyHooks": {
+      "onStart": "story_stage1_intro",
+      "onBossSpawn": "story_boss_appear",
+      "onVictory": "story_stage1_clear"
+    },
+    "waveCurve": [
+      {
+        "startSec": 0,
+        "endSec": 60,
+        "targetCount": 270,
+        "spawnInterval": 0.5,
+        "batchSize": 27,
+        "hpMult": 1,
+        "speedMult": 1,
+        "weights": [
+          0.8,
+          0.2,
+          0
+        ]
+      },
+      {
+        "startSec": 60,
+        "endSec": 150,
+        "targetCount": 1238,
+        "spawnInterval": 0.35,
+        "batchSize": 63,
+        "hpMult": 1.45,
+        "speedMult": 1.08,
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ]
+      },
+      {
+        "startSec": 150,
+        "endSec": 180,
+        "targetCount": 2475,
+        "spawnInterval": 0.42,
+        "batchSize": 101,
+        "hpMult": 1.9,
+        "speedMult": 1.12,
+        "weights": [
+          0.5,
+          0.3,
+          0.2
+        ]
+      },
+      {
+        "startSec": 180,
+        "endSec": 270,
+        "targetCount": 3000,
+        "spawnInterval": 0.32,
+        "batchSize": 153,
+        "hpMult": 2.5,
+        "speedMult": 1.18,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "startSec": 270,
+        "endSec": 300,
+        "targetCount": 2000,
+        "spawnInterval": 0.5,
+        "batchSize": 79,
+        "hpMult": 3,
+        "speedMult": 1.2,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stage_erp_7",
+    "order": 7,
+    "name": "第 7 章：荒野前哨",
+    "desc": "難度係數 3.7x，推薦累積魂晶強化天賦後挑戰。",
+    "mapId": "outpost_meadow",
+    "bossId": "abyss_lord",
+    "bossSpawnSec": 270,
+    "hpScale": 3.7,
+    "speedScale": 1.48,
+    "baseSoulReward": 640,
+    "eventIds": [
+      "evt_elite_90",
+      "evt_ring_siege_150",
+      "evt_elite_squad_210"
+    ],
+    "storyHooks": {
+      "onStart": "story_stage1_intro",
+      "onBossSpawn": "story_boss_appear",
+      "onVictory": "story_stage1_clear"
+    },
+    "waveCurve": [
+      {
+        "startSec": 0,
+        "endSec": 60,
+        "targetCount": 300,
+        "spawnInterval": 0.45,
+        "batchSize": 30,
+        "hpMult": 1,
+        "speedMult": 1,
+        "weights": [
+          0.8,
+          0.2,
+          0
+        ]
+      },
+      {
+        "startSec": 60,
+        "endSec": 150,
+        "targetCount": 1375,
+        "spawnInterval": 0.35,
+        "batchSize": 70,
+        "hpMult": 1.45,
+        "speedMult": 1.08,
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ]
+      },
+      {
+        "startSec": 150,
+        "endSec": 180,
+        "targetCount": 2750,
+        "spawnInterval": 0.42,
+        "batchSize": 113,
+        "hpMult": 1.9,
+        "speedMult": 1.12,
+        "weights": [
+          0.5,
+          0.3,
+          0.2
+        ]
+      },
+      {
+        "startSec": 180,
+        "endSec": 270,
+        "targetCount": 3000,
+        "spawnInterval": 0.32,
+        "batchSize": 170,
+        "hpMult": 2.5,
+        "speedMult": 1.18,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "startSec": 270,
+        "endSec": 300,
+        "targetCount": 2000,
+        "spawnInterval": 0.5,
+        "batchSize": 88,
+        "hpMult": 3,
+        "speedMult": 1.2,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stage_erp_8",
+    "order": 8,
+    "name": "第 8 章：焦土峽谷",
+    "desc": "難度係數 4.15x，推薦累積魂晶強化天賦後挑戰。",
+    "mapId": "scorched_canyon",
+    "bossId": "abyss_lord",
+    "bossSpawnSec": 270,
+    "hpScale": 4.15,
+    "speedScale": 1.56,
+    "baseSoulReward": 730,
+    "eventIds": [
+      "evt_elite_90",
+      "evt_ring_siege_150",
+      "evt_elite_squad_210"
+    ],
+    "storyHooks": {
+      "onStart": "story_stage1_intro",
+      "onBossSpawn": "story_boss_appear",
+      "onVictory": "story_stage1_clear"
+    },
+    "waveCurve": [
+      {
+        "startSec": 0,
+        "endSec": 60,
+        "targetCount": 330,
+        "spawnInterval": 0.45,
+        "batchSize": 33,
+        "hpMult": 1,
+        "speedMult": 1,
+        "weights": [
+          0.8,
+          0.2,
+          0
+        ]
+      },
+      {
+        "startSec": 60,
+        "endSec": 150,
+        "targetCount": 1513,
+        "spawnInterval": 0.35,
+        "batchSize": 77,
+        "hpMult": 1.45,
+        "speedMult": 1.08,
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ]
+      },
+      {
+        "startSec": 150,
+        "endSec": 180,
+        "targetCount": 3025,
+        "spawnInterval": 0.42,
+        "batchSize": 124,
+        "hpMult": 1.9,
+        "speedMult": 1.12,
+        "weights": [
+          0.5,
+          0.3,
+          0.2
+        ]
+      },
+      {
+        "startSec": 180,
+        "endSec": 270,
+        "targetCount": 3000,
+        "spawnInterval": 0.32,
+        "batchSize": 187,
+        "hpMult": 2.5,
+        "speedMult": 1.18,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "startSec": 270,
+        "endSec": 300,
+        "targetCount": 2000,
+        "spawnInterval": 0.5,
+        "batchSize": 96,
+        "hpMult": 3,
+        "speedMult": 1.2,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stage_erp_9",
+    "order": 9,
+    "name": "第 9 章：深淵王座",
+    "desc": "難度係數 4.6x，推薦累積魂晶強化天賦後挑戰。",
+    "mapId": "abyss_throne",
+    "bossId": "abyss_lord",
+    "bossSpawnSec": 270,
+    "hpScale": 4.6,
+    "speedScale": 1.64,
+    "baseSoulReward": 820,
+    "eventIds": [
+      "evt_elite_90",
+      "evt_ring_siege_150",
+      "evt_elite_squad_210"
+    ],
+    "storyHooks": {
+      "onStart": "story_stage1_intro",
+      "onBossSpawn": "story_boss_appear",
+      "onVictory": "story_stage1_clear"
+    },
+    "waveCurve": [
+      {
+        "startSec": 0,
+        "endSec": 60,
+        "targetCount": 360,
+        "spawnInterval": 0.45,
+        "batchSize": 36,
+        "hpMult": 1,
+        "speedMult": 1,
+        "weights": [
+          0.8,
+          0.2,
+          0
+        ]
+      },
+      {
+        "startSec": 60,
+        "endSec": 150,
+        "targetCount": 1650,
+        "spawnInterval": 0.35,
+        "batchSize": 84,
+        "hpMult": 1.45,
+        "speedMult": 1.08,
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ]
+      },
+      {
+        "startSec": 150,
+        "endSec": 180,
+        "targetCount": 3300,
+        "spawnInterval": 0.42,
+        "batchSize": 135,
+        "hpMult": 1.9,
+        "speedMult": 1.12,
+        "weights": [
+          0.5,
+          0.3,
+          0.2
+        ]
+      },
+      {
+        "startSec": 180,
+        "endSec": 270,
+        "targetCount": 3000,
+        "spawnInterval": 0.32,
+        "batchSize": 204,
+        "hpMult": 2.5,
+        "speedMult": 1.18,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "startSec": 270,
+        "endSec": 300,
+        "targetCount": 2000,
+        "spawnInterval": 0.5,
+        "batchSize": 105,
+        "hpMult": 3,
+        "speedMult": 1.2,
+        "weights": [
+          0.45,
+          0.3,
+          0.25
+        ]
+      }
     ]
   }
 ]

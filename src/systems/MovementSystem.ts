@@ -1,6 +1,7 @@
 import { MapConfig } from '../data/types.ts';
 import { ENEMY_FLAG_FACING_LEFT, EnemyPool } from '../ecs/EnemyPool.ts';
 import { SpatialHashGrid } from '../spatial/SpatialHashGrid.ts';
+import { HazardSystem } from './HazardSystem.ts';
 
 export const PERSPECTIVE_Y_SCALE = 0.75;
 export const GRAVITY = 1400;
@@ -33,26 +34,47 @@ export function updateMovementSystem(
   enemies: EnemyPool,
   grid: SpatialHashGrid,
   map?: MapConfig,
+  hazard?: HazardSystem,
 ): void {
   // 1. Player movement & i-frame tick
   if (player.invulnTimer > 0) {
     player.invulnTimer = Math.max(0, player.invulnTimer - dt);
   }
-  if (moveX !== 0 || moveY !== 0) {
-    player.x += moveX * player.speed * dt;
-    player.y += moveY * player.speed * dt;
-    if (moveX < -0.05) player.facingLeft = true;
-    else if (moveX > 0.05) player.facingLeft = false;
+
+  const speedMult = hazard?.playerSpeedMult ?? 1;
+  const targetVx = moveX * player.speed * speedMult;
+  const targetVy = moveY * player.speed * speedMult;
+
+  if (hazard?.playerOnIce) {
+    // Low-friction sliding inertia on ice
+    const lerp = Math.min(1, dt * 4.5);
+    hazard.playerVelX += (targetVx - hazard.playerVelX) * lerp;
+    hazard.playerVelY += (targetVy - hazard.playerVelY) * lerp;
+    player.x += hazard.playerVelX * dt;
+    player.y += hazard.playerVelY * dt;
+  } else {
+    if (hazard) {
+      hazard.playerVelX = targetVx;
+      hazard.playerVelY = targetVy;
+    }
+    if (moveX !== 0 || moveY !== 0) {
+      player.x += targetVx * dt;
+      player.y += targetVy * dt;
+    }
   }
+
+  if (moveX < -0.05) player.facingLeft = true;
+  else if (moveX > 0.05) player.facingLeft = false;
 
   const obstacles = map?.obstacles;
   const obsCount = obstacles ? obstacles.length : 0;
   const bounds = map?.arenaBounds ?? null;
 
-  // Player vs static obstacles + arena bounds
+  // Player vs solid obstacles + arena bounds
   if (obsCount > 0 && obstacles) {
     for (let o = 0; o < obsCount; o++) {
       const obs = obstacles[o];
+      if (hazard ? !hazard.isSolidMove(o, obs) : false) continue;
       const dx = player.x - obs.x;
       const dy = player.y - obs.y;
       const minD = player.radius + obs.radius;
@@ -112,7 +134,8 @@ export function updateMovementSystem(
     let moveVy = 0;
     if (distSq > 4) {
       const invDist = 1 / Math.sqrt(distSq);
-      const spd = espeed[i];
+      const spdMult = hazard ? hazard.getEnemySpeedMult(x, y, map) : 1;
+      const spd = espeed[i] * spdMult;
       moveVx = toPx * invDist * spd;
       moveVy = toPy * invDist * spd;
 
@@ -165,10 +188,11 @@ export function updateMovementSystem(
     evx[i] = kbVx * 0.85;
     evy[i] = kbVy * 0.85;
 
-    // Enemy vs static obstacles & arena bounds
+    // Enemy vs solid obstacles & arena bounds
     if (obsCount > 0 && obstacles) {
       for (let o = 0; o < obsCount; o++) {
         const obs = obstacles[o];
+        if (hazard ? !hazard.isSolidMove(o, obs) : false) continue;
         const dx = x - obs.x;
         const dy = y - obs.y;
         const minD = rA + obs.radius;

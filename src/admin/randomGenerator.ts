@@ -3,6 +3,7 @@ import {
   GameEventConfig,
   MapConfig,
   MapObstacle,
+  MapObstacleKind,
   PassiveJsonConfig,
   StageConfig,
   StoryConfig,
@@ -319,27 +320,37 @@ export function generateRandomMaps(count: number): MapConfig[] {
     const halfW = Math.round(1500 * (1 - shrink));
     const halfH = Math.round(1100 * (1 - shrink));
 
-    const obsCount = randInt(3, 7);
+    const obsCount = randInt(5, 9);
+    const allKinds: MapObstacleKind[] = [
+      'pillar',
+      'pit',
+      'barrel',
+      'poison_swamp',
+      'spikes',
+      'ice',
+      'lava',
+      'heal_zone',
+      'wind_boost',
+    ];
     const obstacles: MapObstacle[] = [];
     for (let o = 0; o < obsCount; o++) {
       for (let attempt = 0; attempt < 20; attempt++) {
         const x = randInt(-halfW + 180, halfW - 180);
         const y = randInt(-halfH + 180, halfH - 180);
-        // Keep spawn area (0, 0) clear
         if (Math.hypot(x, y) < 160) continue;
-        // Avoid overlapping existing obstacles
         const overlaps = obstacles.some(
-          (ex) => Math.hypot(ex.x - x, ex.y - y) < ex.radius + 90,
+          (ex) => Math.hypot(ex.x - x, ex.y - y) < ex.radius + 95,
         );
         if (overlaps) continue;
 
-        const isPillar = o % 2 === 0;
+        const kind = allKinds[o % allKinds.length];
         obstacles.push({
           x,
           y,
-          radius: isPillar ? randInt(32, 46) : randInt(36, 52),
-          kind: isPillar ? 'pillar' : 'pit',
-          blocksProjectiles: isPillar,
+          radius: kind === 'barrel' ? 24 : kind === 'pillar' ? randInt(32, 44) : randInt(40, 56),
+          kind,
+          blocksMovement: kind === 'pillar' || kind === 'pit' || kind === 'barrel',
+          blocksProjectiles: kind === 'pillar' || kind === 'barrel',
         });
         break;
       }

@@ -22,7 +22,9 @@ import {
   PROJ_KIND_SLASH,
   ProjectilePool,
 } from '../ecs/ProjectilePool.ts';
+import { VFX_BLOOD, VfxParticlePool } from '../ecs/VfxParticlePool.ts';
 import { SpatialHashGrid } from '../spatial/SpatialHashGrid.ts';
+import { HazardSystem } from './HazardSystem.ts';
 import { GRAVITY, PlayerState } from './MovementSystem.ts';
 
 const HIT_QUERY_BUF = new Int32Array(256);
@@ -51,6 +53,16 @@ export function applyEnemyDamage(
 
   texts.spawn(enemies.x[idx], enemies.y[idx], enemies.z[idx], dmg, isCrit || kbZ > 0);
   return enemies.hp[idx] <= 0;
+}
+
+export function handleEnemyDeathExternal(
+  idx: number,
+  enemies: EnemyPool,
+  pickups: PickupPool,
+  prng: PRNG,
+  player: PlayerState,
+): boolean {
+  return handleEnemyDeath(idx, enemies, pickups, prng, player);
 }
 
 function handleEnemyDeath(
@@ -130,22 +142,24 @@ export interface CombatFeedback {
   shake: number;
 }
 
-function hitsBlockingObstacle(
+function findBlockingObstacle(
   px: number,
   py: number,
   pRad: number,
   obstacles: MapObstacle[] | undefined,
-): boolean {
-  if (!obstacles || obstacles.length === 0) return false;
+  hazard?: HazardSystem,
+): number {
+  if (!obstacles || obstacles.length === 0) return -1;
   for (let i = 0; i < obstacles.length; i++) {
     const obs = obstacles[i];
-    if (obs.blocksProjectiles === false) continue;
+    const solid = hazard ? hazard.isSolidProj(i, obs) : obs.blocksProjectiles !== false;
+    if (!solid) continue;
     const dx = px - obs.x;
     const dy = py - obs.y;
     const r = pRad + obs.radius;
-    if (dx * dx + dy * dy <= r * r) return true;
+    if (dx * dx + dy * dy <= r * r) return i;
   }
-  return false;
+  return -1;
 }
 
 export function updateCollisionSystem(
@@ -160,6 +174,8 @@ export function updateCollisionSystem(
   sound: SoundBank,
   feedback: CombatFeedback,
   map?: MapConfig,
+  hazard?: HazardSystem,
+  vfx?: VfxParticlePool,
 ): boolean {
   const obstacles = map?.obstacles;
   let bossKilled = false;
@@ -196,7 +212,28 @@ export function updateCollisionSystem(
       projectiles.z[p] += projectiles.vz[p] * dt;
       projectiles.rotation[p] += dt * 8;
 
-      if (projectiles.z[p] <= 0 || (projectiles.z[p] < 48 && hitsBlockingObstacle(px, py, projectiles.radius[p], obstacles))) {
+      const bombHitObs =
+        projectiles.z[p] < 48
+          ? findBlockingObstacle(px, py, projectiles.radius[p], obstacles, hazard)
+          : -1;
+      if (projectiles.z[p] <= 0 || bombHitObs !== -1) {
+        if (bombHitObs !== -1 && map && hazard) {
+          hazard.damageBarrel(
+            bombHitObs,
+            projectiles.damage[p],
+            map,
+            player,
+            enemies,
+            grid,
+            projectiles,
+            pickups,
+            texts,
+            prng,
+            sound,
+            feedback,
+            vfx,
+          );
+        }
         const aoe = projectiles.aoeRadius[p];
         const dmg = projectiles.damage[p];
         const hits = grid.queryRadius(px, py, aoe, enemies.x, enemies.y, HIT_QUERY_BUF);
@@ -256,7 +293,25 @@ export function updateCollisionSystem(
     }
 
     if (kind === PROJ_KIND_BOOMERANG) {
-      if (hitsBlockingObstacle(px, py, projectiles.radius[p] * 0.7, obstacles)) {
+      const obsHit = findBlockingObstacle(px, py, projectiles.radius[p] * 0.7, obstacles, hazard);
+      if (obsHit !== -1) {
+        if (map && hazard) {
+          hazard.damageBarrel(
+            obsHit,
+            projectiles.damage[p],
+            map,
+            player,
+            enemies,
+            grid,
+            projectiles,
+            pickups,
+            texts,
+            prng,
+            sound,
+            feedback,
+            vfx,
+          );
+        }
         projectiles.removeAt(p);
         continue;
       }
@@ -331,7 +386,25 @@ export function updateCollisionSystem(
 
     if (kind === PROJ_KIND_KNIFE) {
       const pRad = projectiles.radius[p];
-      if (hitsBlockingObstacle(px, py, pRad * 0.6, obstacles)) {
+      const obsHit = findBlockingObstacle(px, py, pRad * 0.6, obstacles, hazard);
+      if (obsHit !== -1) {
+        if (map && hazard) {
+          hazard.damageBarrel(
+            obsHit,
+            projectiles.damage[p],
+            map,
+            player,
+            enemies,
+            grid,
+            projectiles,
+            pickups,
+            texts,
+            prng,
+            sound,
+            feedback,
+            vfx,
+          );
+        }
         projectiles.removeAt(p);
         continue;
       }
@@ -405,6 +478,7 @@ export function updateCollisionSystem(
         player.invulnTimer = 0.45;
         sound.play('playerHit');
         feedback.shake = Math.min(14, feedback.shake + 7);
+        vfx?.emitBurst(VFX_BLOOD, player.x, player.y, player.z, 5);
         break;
       }
     }

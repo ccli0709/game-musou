@@ -158,6 +158,55 @@
         "radius": 36,
         "kind": "pit",
         "blocksProjectiles": false
+      },
+      {
+        "x": -240,
+        "y": 0,
+        "radius": 44,
+        "kind": "poison_swamp",
+        "blocksProjectiles": false
+      },
+      {
+        "x": 240,
+        "y": 0,
+        "radius": 42,
+        "kind": "spikes",
+        "blocksProjectiles": false
+      },
+      {
+        "x": 0,
+        "y": -230,
+        "radius": 24,
+        "kind": "barrel",
+        "blocksProjectiles": true
+      },
+      {
+        "x": 0,
+        "y": 230,
+        "radius": 46,
+        "kind": "heal_zone",
+        "blocksProjectiles": false
+      },
+      {
+        "x": 340,
+        "y": -240,
+        "radius": 48,
+        "kind": "ice",
+        "blocksProjectiles": false
+      },
+      {
+        "x": -340,
+        "y": -240,
+        "radius": 48,
+        "kind": "lava",
+        "blocksProjectiles": false
+      },
+      {
+        "x": 340,
+        "y": 220,
+        "radius": 44,
+        "kind": "wind_boost",
+        "blocksProjectiles": false
       }
     ]
   },
@@ -174,26 +223,12 @@
       "halfH": 1000
     },
     "obstacles": [
-      {
-        "x": -320,
-        "y": -200,
-        "radius": 44
-      },
-      {
-        "x": 320,
-        "y": -200,
-        "radius": 44
-      },
-      {
-        "x": -320,
-        "y": 240,
-        "radius": 44
-      },
-      {
-        "x": 320,
-        "y": 240,
-        "radius": 44
-      }
+      { "x": -320, "y": -200, "radius": 44, "kind": "pillar", "blocksProjectiles": true },
+      { "x": 320, "y": -200, "radius": 44, "kind": "pillar", "blocksProjectiles": true },
+      { "x": -320, "y": 240, "radius": 52, "kind": "lava", "blocksProjectiles": false },
+      { "x": 320, "y": 240, "radius": 52, "kind": "lava", "blocksProjectiles": false },
+      { "x": 0, "y": -180, "radius": 24, "kind": "barrel", "blocksProjectiles": true },
+      { "x": 0, "y": 220, "radius": 48, "kind": "wind_boost", "blocksProjectiles": false }
     ]
   },
   {

@@ -26,6 +26,13 @@ export interface GameAtlas {
     magnet: Texture;
     heal: Texture;
   };
+  vfx: {
+    poison: Texture;
+    blood: Texture;
+    heal: Texture;
+    wind: Texture;
+    fire: Texture;
+  };
 }
 
 /**
@@ -268,6 +275,66 @@ export function createGrayboxAtlas(): GameAtlas {
   ctx.fillRect(-3, -7, 6, 14);
   ctx.restore();
 
+  // Row y=456: Status VFX particles (16x16 cells)
+  // 0: Poison bubble (0, 456)
+  ctx.save();
+  ctx.translate(8, 464);
+  ctx.fillStyle = 'rgba(132, 204, 22, 0.75)';
+  ctx.strokeStyle = '#bef264';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#ecfccb';
+  ctx.fillRect(-2, -3, 2, 2);
+  ctx.restore();
+
+  // 1: Blood droplet (16, 456)
+  ctx.save();
+  ctx.translate(24, 464);
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.arc(0, 1, 4, 0, Math.PI * 2);
+  ctx.moveTo(-3, 0);
+  ctx.lineTo(0, -6);
+  ctx.lineTo(3, 0);
+  ctx.fill();
+  ctx.restore();
+
+  // 2: Heal small cross (32, 456)
+  ctx.save();
+  ctx.translate(40, 464);
+  ctx.fillStyle = '#4ade80';
+  ctx.fillRect(-5, -2, 10, 4);
+  ctx.fillRect(-2, -5, 4, 10);
+  ctx.restore();
+
+  // 3: Wind streak (48, 456)
+  ctx.save();
+  ctx.translate(56, 464);
+  ctx.strokeStyle = '#99f6e4';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-6, 2);
+  ctx.lineTo(0, -2);
+  ctx.lineTo(6, 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // 4: Fire ember (64, 456)
+  ctx.save();
+  ctx.translate(72, 464);
+  ctx.fillStyle = '#fb923c';
+  ctx.beginPath();
+  ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath();
+  ctx.arc(0, 0, 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
   const baseTexture = Texture.from(canvas);
   const sub = (x: number, y: number, w: number, h: number) =>
     new Texture({ source: baseTexture.source, frame: new Rectangle(x, y, w, h) });
@@ -297,6 +364,13 @@ export function createGrayboxAtlas(): GameAtlas {
       gems: [sub(0, 424, 24, 24), sub(24, 424, 24, 24), sub(48, 424, 24, 24)],
       magnet: sub(72, 424, 24, 24),
       heal: sub(96, 424, 24, 24),
+    },
+    vfx: {
+      poison: sub(0, 456, 16, 16),
+      blood: sub(16, 456, 16, 16),
+      heal: sub(32, 456, 16, 16),
+      wind: sub(48, 456, 16, 16),
+      fire: sub(64, 456, 16, 16),
     },
   };
 }
