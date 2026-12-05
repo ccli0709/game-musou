@@ -1706,7 +1706,7 @@ public/data/
   - **專武無雙狂暴動畫** ([CollisionSystem.ts](file:///d:/Repositories/game-musou/src/systems/CollisionSystem.ts))：`triggerMusouBurst` 依 `startWeapon` 同步發射專屬狂暴彈幕（8向巨劍氣 / 8連爆彈 / 14道天雷 / 24向千刃 / 12向死鐮）。
   - **驗收**：`tsc --noEmit && vite build` 通過。
 
-- **M16：GitLab Pages 靜態部署支援** `[COMPLETED]`
-  - 新增 [.gitlab-ci.yml](file:///d:/Repositories/game-musou/.gitlab-ci.yml)：定義 `pages` job（`npm ci && npm run build`，並將 `dist/` 轉為 `public/` artifacts）。
+- **M16：GitHub Pages 靜態部署支援** `[COMPLETED]`
+  - 新增 [.github/workflows/deploy.yml](file:///d:/Repositories/game-musou/.github/workflows/deploy.yml)：於 push `main` / `master` 或手動觸發時執行 `npm ci && npm run build`，並透過 `actions/deploy-pages@v4` 自動發佈 `./dist`。
   - 相對路徑子目錄相容：[vite.config.ts](file:///d:/Repositories/game-musou/vite.config.ts) 設定 `base: './'`、[ContentLoader.ts](file:///d:/Repositories/game-musou/src/data/ContentLoader.ts) 改以 `./data/*.json` 載入、[index.html](file:///d:/Repositories/game-musou/index.html) / [admin.html](file:///d:/Repositories/game-musou/admin.html) / [adminMain.ts](file:///d:/Repositories/game-musou/src/admin/adminMain.ts) 改用 `./` 相對連結。
   - **驗收**：`tsc --noEmit && vite build` 通過。
